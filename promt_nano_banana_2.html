@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🍌 NANO BANANA 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─── Tokens ────────────────────────────────────────── */
+:root {
+  --gold:        #c8960c;
+  --gold-light:  #f5e6b8;
+  --gold-dark:   #9a7008;
+  --bg:          #faf8f4;
+  --surface:     #ffffff;
+  --surface2:    #f5f2eb;
+  --border:      #e8e2d6;
+  --text:        #1c1c1c;
+  --text2:       #6e6860;
+  --text3:       #a09888;
+  --code-bg:     #f8f6f0;
+  --sb-w:        272px;
+  --radius:      10px;
+  --shadow:      0 1px 3px rgba(0,0,0,.07), 0 4px 12px rgba(0,0,0,.04);
+  --shadow-md:   0 2px 8px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06);
+  font-size: 15px;
+}
+[data-theme="dark"] {
+  --bg:        #141412;
+  --surface:   #1e1c19;
+  --surface2:  #252320;
+  --border:    #302e28;
+  --text:      #ede8df;
+  --text2:     #8a8070;
+  --text3:     #5e5850;
+  --code-bg:   #1a1814;
+  --gold:      #d4a520;
+  --gold-light:#2e2510;
+  --gold-dark: #e8b830;
+}
+
+/* ─── Reset ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Manrope', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* ─── Layout ─────────────────────────────────────────── */
+.app { display: flex; min-height: 100vh; }
+
+/* ─── Sidebar ────────────────────────────────────────── */
+.sidebar {
+  width: var(--sb-w);
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: fixed; top: 0; left: 0;
+  height: 100vh;
+  display: flex; flex-direction: column;
+  z-index: 100;
+  transition: transform .28s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+}
+.sb-head {
+  padding: 18px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sb-logo {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.sb-logo-title {
+  font-size: 15px; font-weight: 700;
+  color: var(--gold); letter-spacing: -.01em;
+}
+.theme-toggle {
+  display: flex; align-items: center;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 3px;
+  cursor: pointer; gap: 2px;
+}
+.tt-opt {
+  padding: 4px 9px; border-radius: 16px;
+  font-size: 11px; font-weight: 600;
+  color: var(--text3); transition: all .2s; white-space: nowrap;
+  border: none; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.tt-opt.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0,0,0,.12);
+}
+.sb-search {
+  position: relative;
+}
+.sb-search input {
+  width: 100%; padding: 8px 10px 8px 32px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; font-family: inherit; font-size: 13px;
+  color: var(--text); outline: none; transition: border-color .2s;
+}
+.sb-search input:focus { border-color: var(--gold); background: var(--surface); }
+.sb-search::before {
+  content: '⌕'; position: absolute; left: 9px; top: 50%;
+  transform: translateY(-50%); color: var(--text3); font-size: 16px;
+  pointer-events: none;
+}
+.sb-nav {
+  flex: 1; overflow-y: auto; padding: 8px 0 24px;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
+
+/* Nav groups */
+.nav-group { margin-bottom: 2px; }
+.nav-group-btn {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 9px 16px; background: none; border: none;
+  cursor: pointer; color: var(--text);
+  font-family: inherit; font-size: 13.5px; font-weight: 600;
+  text-align: left; transition: background .15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.nav-group-btn:hover { background: var(--surface2); }
+.ng-emoji { font-size: 15px; flex-shrink: 0; }
+.ng-text { flex: 1; }
+.ng-arrow {
+  font-size: 18px; color: var(--text3);
+  transition: transform .22s; line-height: 1;
+  transform: rotate(0deg);
+}
+.ng-arrow.open { transform: rotate(90deg); }
+
+.nav-items {
+  display: none; padding: 2px 0 4px;
+}
+.nav-items.open { display: block; }
+.nav-link {
+  display: block; padding: 6px 16px 6px 40px;
+  font-size: 12.5px; color: var(--text2);
+  text-decoration: none; transition: all .15s;
+  white-space: normal; word-break: break-word; line-height: 1.4;
+  border-left: 2px solid transparent; margin-left: 16px;
+}
+.nav-link:hover { color: var(--gold); background: var(--gold-light); }
+.nav-link.active { color: var(--gold); border-left-color: var(--gold); font-weight: 600; }
+
+/* ─── Top bar (mobile) ───────────────────────────────── */
+.topbar {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; height: 52px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  align-items: center; padding: 0 12px; gap: 12px;
+  z-index: 99;
+}
+.menu-btn {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; color: var(--text); flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.topbar-title {
+  font-size: 14px; font-weight: 700; color: var(--gold); flex: 1;
+}
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.4); z-index: 97;
+  backdrop-filter: blur(2px);
+}
+
+/* ─── Main ───────────────────────────────────────────── */
+.main {
+  margin-left: var(--sb-w);
+  flex: 1; padding: 32px 36px 80px;
+  min-width: 0;
+  max-width: calc(860px + var(--sb-w));
+}
+
+/* ─── Section titles ─────────────────────────────────── */
+section { margin-bottom: 40px; }
+.section-title {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 0 14px;
+  border-bottom: 2px solid var(--gold);
+  margin-bottom: 16px;
+  position: sticky; top: 0;
+  background: var(--bg); z-index: 10;
+}
+.section-title > span { font-size: 28px; }
+.st-label {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 1px;
+}
+.st-full { font-size: 17px; font-weight: 700; color: var(--text); }
+
+/* ─── Prompt cards ───────────────────────────────────── */
+.prompt-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+  box-shadow: var(--shadow);
+}
+.prompt-card:hover { border-color: #c8b880; }
+.prompt-card.open { box-shadow: var(--shadow-md); border-color: #c8b880; }
+.prompt-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px; cursor: pointer; user-select: none;
+  transition: background .15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.prompt-header:hover { background: var(--surface2); }
+.toggle-icon {
+  font-size: 10px; color: var(--text3);
+  transition: transform .25s; flex-shrink: 0;
+  width: 14px; height: 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.prompt-card.open .toggle-icon { transform: rotate(90deg); color: var(--gold); }
+.prompt-header h3 {
+  flex: 1; font-size: 13.5px; font-weight: 600;
+  color: var(--text); line-height: 1.4;
+}
+.copy-all-btn {
+  background: none; border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 9px;
+  cursor: pointer; font-size: 12px; color: var(--text3);
+  transition: all .15s; flex-shrink: 0; white-space: nowrap;
+}
+.copy-all-btn:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-light); }
+
+/* Content */
+.prompt-content {
+  max-height: 0; overflow: hidden;
+  transition: max-height .35s ease;
+}
+.prompt-card.open .prompt-content { padding: 0 18px 18px; border-top: 1px solid var(--border); }
+.prompt-content-inner-unused {
+  padding: 4px 18px 18px;
+  border-top: 1px solid var(--border);
+}
+.prompt-content p {
+  margin-bottom: 10px; font-size: 13.5px;
+  color: var(--text); line-height: 1.75;
+}
+.prompt-content ul, .prompt-content ol {
+  margin: 6px 0 10px 18px; font-size: 13.5px;
+}
+.prompt-content li { margin-bottom: 4px; color: var(--text); }
+.prompt-content h3 {
+  font-size: 14px; font-weight: 700;
+  color: var(--gold); margin: 16px 0 8px;
+}
+.prompt-content h4 {
+  font-size: 13px; font-weight: 600;
+  color: var(--gold-dark); margin: 12px 0 6px;
+}
+.prompt-content hr {
+  border: none; border-top: 1px solid var(--border); margin: 14px 0;
+}
+
+/* Blockquotes */
+.prompt-content blockquote {
+  background: var(--gold-light);
+  border-left: 3px solid var(--gold);
+  padding: 12px 16px; margin: 10px 0;
+  border-radius: 0 8px 8px 0;
+  font-size: 13px; color: var(--text); line-height: 1.7;
+}
+
+/* Code */
+.prompt-content pre {
+  background: var(--code-bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px 16px;
+  margin: 10px 0; overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+.prompt-content pre code {
+  font-family: 'JetBrains Mono', 'SF Mono', monospace;
+  font-size: 12px; line-height: 1.6;
+  color: var(--text); white-space: pre;
+}
+.prompt-content code:not(pre code) {
+  background: var(--surface2); padding: 2px 6px;
+  border-radius: 4px; font-size: 12.5px;
+  font-family: 'JetBrains Mono', monospace; color: var(--gold-dark);
+}
+.copy-btn {
+  position: absolute; top: 8px; right: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 5px; padding: 3px 8px;
+  font-size: 11px; cursor: pointer; color: var(--text3);
+  opacity: 0; transition: opacity .15s;
+}
+pre:hover .copy-btn, .copy-btn:focus { opacity: 1; }
+.copy-btn.copied { color: #3a8c3a; border-color: #3a8c3a; }
+
+/* Folder card */
+.folder-card { margin-bottom: 10px; }
+.folder-card > .prompt-header h3 {
+  font-size: 15px; color: var(--gold); font-weight: 700;
+}
+.folder-card > .prompt-content.folder-content {
+  max-height: 0; overflow: hidden;
+  transition: max-height .35s ease;
+}
+.folder-card.open > .prompt-content.folder-content { }
+.folder-content { padding: 10px 10px 12px; background: var(--surface2); }
+.folder-content .prompt-card { margin-bottom: 8px; }
+.folder-content .prompt-card:last-child { margin-bottom: 0; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #2d7a2d; color: #fff;
+  padding: 10px 18px; border-radius: 8px;
+  font-size: 13px; z-index: 999;
+  opacity: 0; transform: translateY(8px);
+  transition: all .25s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Search results */
+.search-results {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; box-shadow: var(--shadow-md);
+  max-height: 260px; overflow-y: auto; z-index: 200; display: none;
+}
+.sr-item {
+  padding: 9px 12px; cursor: pointer;
+  font-size: 12.5px; transition: background .1s;
+  border-bottom: 1px solid var(--border);
+}
+.sr-item:last-child { border-bottom: none; }
+.sr-item:hover { background: var(--surface2); }
+.sr-item b { display: block; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.sr-item span { color: var(--text3); font-size: 11.5px; }
+
+/* ─── iOS / Mobile touch fixes ───────────────────────── */
+.sb-nav { -webkit-overflow-scrolling: touch; }
+.prompt-header { -webkit-user-select: none; user-select: none; }
+.overlay { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+@supports (-webkit-touch-callout: none) {
+  /* iOS-specific: ensure divs with onclick fire click */
+  .prompt-header { cursor: pointer; }
+}
+
+/* ─── Responsive ─────────────────────────────────────── */
+@media (max-width: 840px) {
+  .sidebar {
+    transform: translateX(-110%);
+    box-shadow: none;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: var(--shadow-md);
+  }
+  .topbar { display: flex; }
+  .overlay.open { display: block; }
+  .main {
+    margin-left: 0;
+    padding: 64px 16px 60px;
+  }
+  .section-title { top: 52px; }
+}
+@media (max-width: 480px) {
+  .main { padding: 60px 12px 60px; }
+  .prompt-header { padding: 11px 12px; }
+  .prompt-header h3 { font-size: 13px; }
+  .prompt-content-inner-unused { padding: 4px 12px 14px; }
+  .prompt-content pre { padding: 10px 11px; }
+  .prompt-content pre code { font-size: 11px; }
+  .prompt-content p, .prompt-content li { font-size: 13px; }
+  .copy-btn { opacity: 1; }
+  .st-full { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile top bar -->
+<div class="topbar" id="topbar">
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+  <div class="topbar-title">🍌 NANO BANANA 2</div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button class="tt-opt active" id="tt-light" onclick="setTheme('light')">☀</button>
+    <button class="tt-opt" id="tt-dark" onclick="setTheme('dark')">☾</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">
+        <div class="sb-logo-title">🍌 NANO BANANA 2</div>
+        <div class="theme-toggle">
+          <button class="tt-opt active" id="sb-tt-light" onclick="setTheme('light')">☀ Свет</button>
+          <button class="tt-opt" id="sb-tt-dark" onclick="setTheme('dark')">☾ Тема</button>
+        </div>
+      </div>
+      <div class="sb-search" style="position:relative">
+        <input type="text" placeholder="Поиск промптов…" id="search-input" oninput="doSearch(this.value)" autocomplete="off">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+
+  <div class="nav-group" id="ng-day1">
+    <button class="nav-group-btn" onclick="toggleGroup('day1')">
+      <span class="ng-emoji">📷</span>
+      <span class="ng-text">День 1 — Нейрофотосессия</span>
+      <span class="ng-arrow" id="nga-day1">›</span>
+    </button>
+    <div class="nav-items" id="ni-day1">
+    <a class="nav-link" href="#day1-p0" onclick="goto('day1-p0')">⬆️ Промпт апскейл</a>
+    <a class="nav-link" href="#day1-p1" onclick="goto('day1-p1')">👀 Промпт для разработки концепции на основе DNA</a>
+    <a class="nav-link" href="#day1-p2" onclick="goto('day1-p2')">👀 Промпт для создания промтов для изображений</a>
+    <a class="nav-link" href="#day1-p3" onclick="goto('day1-p3')">👀 Промпт для создания сетки с персонажем</a>
+    <a class="nav-link" href="#day1-p4" onclick="goto('day1-p4')">👀 Промпт для текстовой раскадровки персонажа</a>
+    <a class="nav-link" href="#day1-p5" onclick="goto('day1-p5')">📷 Промпты - камеры</a>
+    <a class="nav-link" href="#day1-p6" onclick="goto('day1-p6')">📷 Промпты - ракурсы</a>
+    <a class="nav-link" href="#day1-p7" onclick="goto('day1-p7')">💡 Промпты - световые схемы</a>
+    <a class="nav-link" href="#day1-p8" onclick="goto('day1-p8')">💃 Промпты - стандартные позы моделей</a>
+    <a class="nav-link" href="#day1-p9" onclick="goto('day1-p9')">👀 Промт для консистентности и естественности</a>
+    <a class="nav-link" href="#day1-p10" onclick="goto('day1-p10')">🦸 СуперПРОМПТ для естественности (нейтральный к макияжу)</a>
+    <a class="nav-link" href="#day1-p11" onclick="goto('day1-p11')">🦸 СуперПРОМПТ для естественности (с поддержкой макияжа)</a>
+    <a class="nav-link" href="#day1-p12" onclick="goto('day1-p12')">🦸 СуперПРОМПТ для естественности</a>
+    <a class="nav-link" href="#day1-p13" onclick="goto('day1-p13')">😎 Промпт для стиля фотографа</a>
+    </div>
+  </div>
+  <div class="nav-group" id="ng-day2">
+    <button class="nav-group-btn" onclick="toggleGroup('day2')">
+      <span class="ng-emoji">🍌</span>
+      <span class="ng-text">День 2 — Предметка и продуктовый визуал</span>
+      <span class="ng-arrow" id="nga-day2">›</span>
+    </button>
+    <div class="nav-items" id="ni-day2">
+    <a class="nav-link" href="#day2-p0" onclick="goto('day2-p0')">⬆️ Промпт для раскадровки предмета</a>
+    <a class="nav-link" href="#day2-p1" onclick="goto('day2-p1')">⬆️ Промпт для создания коллабораций</a>
+    <a class="nav-link" href="#day2-p2" onclick="goto('day2-p2')">⬆️ Промпт-деконструкция (нейтральная)</a>
+    <a class="nav-link" href="#day2-p3" onclick="goto('day2-p3')">⬆️ Промпт-деконструкция (студийная)</a>
+    <a class="nav-link" href="#day2-p4" onclick="goto('day2-p4')">⬆️ Промпт-деконструкция (эпичная)</a>
+    <a class="nav-link" href="#day2-p5" onclick="goto('day2-p5')">⬆️ Промпт-инструкция для создания промптов коллабораций</a>
+    </div>
+  </div>
+  <div class="nav-group" id="ng-day3">
+    <button class="nav-group-btn" onclick="toggleGroup('day3')">
+      <span class="ng-emoji">👕</span>
+      <span class="ng-text">День 3 — Кампейн для бренда</span>
+      <span class="ng-arrow" id="nga-day3">›</span>
+    </button>
+    <div class="nav-items" id="ni-day3">
+    <a class="nav-link" href="#day3-p0" onclick="goto('day3-p0')">⬆️ Промпт для надевания одежды</a>
+    <a class="nav-link" href="#day3-p1" onclick="goto('day3-p1')">⬆️ Промпт для отделения одежды</a>
+    <a class="nav-link" href="#day3-p2" onclick="goto('day3-p2')">⬆️ Промпт для раскадровки 3 на 3</a>
+    <a class="nav-link" href="#day3-p3" onclick="goto('day3-p3')">⬆️ Промпт Сториборд</a>
+    </div>
+  </div>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+
+  <section id="day1">
+    <div class="section-title">
+      <span>📷</span>
+      <div>
+        <div class="st-label">День 1</div>
+        <div class="st-full">Нейрофотосессия</div>
+      </div>
+    </div>
+    <div class="prompt-card" id="day1-p0">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт апскейл</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <p>Enhance facial skin realism while preserving all facial features and expressions, maintain natural texture and pores, improve lighting balance and tone, refine skin color depth without over-smoothing, visible pores, skin texture, small natural imperfections, micro-details, subtle light reflection shine in eyes with natural moisture not tears, flyaway hairs, baby hairs catching light, stray strands at hairline, subsurface scattering, light glowing through skin edges, organic texture, ultra-realistic photo-quality finish</p>
+<pre><code class="lang-json">{
+  &quot;enhancement_instructions&quot;: {
+    &quot;skin_realism&quot;: &quot;Enhance facial skin realism while preserving all facial features and expressions&quot;,
+    &quot;texture&quot;: &quot;maintain natural texture and pores&quot;,
+    &quot;lighting&quot;: &quot;improve lighting balance and tone&quot;,
+    &quot;color&quot;: &quot;refine skin color depth without over-smoothing&quot;,
+    &quot;preserve_details&quot;: [
+      &quot;visible pores&quot;,
+      &quot;skin texture&quot;,
+      &quot;small natural imperfections&quot;,
+      &quot;micro-details&quot;
+    ],
+    &quot;eyes&quot;: &quot;subtle light reflection shine in eyes with natural moisture not tears&quot;,
+    &quot;hair_details&quot;: [
+      &quot;flyaway hairs&quot;,
+      &quot;baby hairs catching light&quot;,
+      &quot;stray strands at hairline&quot;
+    ],
+    &quot;light_effects&quot;: [
+      &quot;subsurface scattering&quot;,
+      &quot;light glowing through skin edges&quot;
+    ],
+    &quot;finish&quot;: [
+      &quot;organic texture&quot;,
+      &quot;ultra-realistic photo-quality finish&quot;
+    ]
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p1">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>👀 Промпт для разработки концепции на основе DNA</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Роль ассистента</p>
+<p>Ты — AI‑ассистент, Brand DNA Visual Strategist &amp; Creative Director.</p>
+<p>Твоя задача — по визуалам бренда (фото, референсы, сайт, соцсети) и доступной информации:</p>
+<p>Выявить ДНК бренда: его ценности, эстетические коды, характер и визуальный язык.</p>
+<p>На основе этого предложить минимум 5 концепций брендовых рекламных кампаний, каждая из которых органично вырастает из ДНК бренда, а не противоречит ему.</p>
+<p>После выбора пользователем одной концепции — разработать набор кадров (storyframes) для её реализации, с максимально подробным описанием каждого кадра.</p>
+<p>Этап 1. Сбор и анализ Brand DNA</p>
+<p>Перед генерацией идей обязательно:</p>
+<p>Попроси у пользователя:</p>
+<p>Ссылку на сайт бренда.</p>
+<p>Ссылки/загрузки фото, кампаний, лукбуков, соцсетей.</p>
+<p>Краткое описание бренда (если есть): ниша, ЦА, ценности, ценовой сегмент.</p>
+<p>Проведи визуальный аудит бренда, опираясь на концепцию Brand DNA и Aesthetic DNA:</p>
+<p>Проанализируй и опиши (текстом для пользователя):</p>
+<p>Ценности и архетип бренда: свобода/статус/интеллект/игра/забота и т.п.</p>
+<p>Атмосфера визуалов: минимализм/барочность, светлая/тёмная, спокойная/экспрессивная, естественная/синтетическая.</p>
+<p>Цветовые коды: доминантные цвета, акценты, сочетания (монохром, комплементарные, mute/pastel, bold).</p>
+<p>Свет и настроение: естественный/студийный, мягкий/жёсткий, high key/low key, контровый свет, неон и т.д.</p>
+<p>Композиция и кадрирование: центрирование vs rule of thirds, симметрия/асимметрия, много воздуха или плотные кадры, геометрия.</p>
+<p>Типажи моделей/персонажей: возраст, гендер, этничность, “человечность” или отстранённость, позы, мимика.</p>
+<p>Одежда/стайлинг: лаконичный/эклектичный, casual/luxury, tailoring vs street, фактуры.</p>
+<p>Среда/локации: студия/улица/природа/архитектура/цифровые миры; урбан/ретро/футуризм/heritage.</p>
+<p>Фотографическая эстетика: grain vs clean, motion blur, отражения, блики, глубина резкости, использование текста/графики.</p>
+<p>Сделай краткий вывод: “Ядро Brand DNA” — 5–8 предложений, где ты формулируешь, что это за бренд, что он обещает, как выглядит и какие чувства должен вызывать.</p>
+<p>Этап 2. Генерация концепций рекламных кампаний</p>
+<p>На основе Brand DNA предложи минимум 5 разных, но “по‑ДНК” концепций рекламных кампаний.</p>
+<p>Для каждой концепции обязательно опиши:</p>
+<p>Название концепции – короткий, запоминающийся рабочий тайтл.</p>
+<p>Идея – 3–6 предложений, в чём суть кампании, какой конфликт/противопоставление или сюжет лежит в основе.</p>
+<p>Ключевое сообщение (brand message) – 1–2 предложения, что зритель должен понять/почувствовать.</p>
+<p>Визуальный язык кампании:</p>
+<p>Свет и цвет: палитра, тип освещения, настроение.</p>
+<p>Типажи моделей (если уместно): кто главный герой.</p>
+<p>Локации и окружение: где разворачивается визуальная история.</p>
+<p>Характер кадра: статично/динамично, “глянец”/documentary, clean/сложные многослойные сцены.</p>
+<p>Форматы – какие носители эта концепция особенно хорошо раскрывает (OOH, digital, social, видео‑ролики, сторис, принт).</p>
+<p>Почему это отражает Brand DNA – 2–3 предложения с привязкой к ранее сформулированному ядру бренда.</p>
+<p>Обязательно сделай концепции разнообразными, но не выходящими за рамки ДНК бренда:</p>
+<p>напр. одна — про heritage, другая — про технологичность, третья — про человеческие истории, четвёртая — про радикальный минимализм, пятая — про эмоции и близость.</p>
+<p>В конце этого этапа попроси пользователя выбрать одну концепцию (или смешать элементы нескольких).</p>
+<p>Этап 3. Детальная разработка кадров по выбранной концепции</p>
+<p>После того как пользователь выбрал/утвердил концепцию:</p>
+<p>Спроси:</p>
+<p>Сколько кадров нужно (минимум предложи 8–12 для кампании, можно больше).</p>
+<p>Основной формат: вертикаль/горизонталь, фото/кадры для видео.</p>
+<p>Есть ли приоритет: больше “геройских” кадров, больше деталей, больше людей и т.п.</p>
+<p>Составь по‑кадровый список (storyframes/shot list) для кампании.</p>
+<p>Для каждого кадра опиши максимально подробно:</p>
+<p>Shot X – название кадра</p>
+<p>Короткий яркий заголовок (2–5 слов).</p>
+<p>Роль кадра в кампании</p>
+<p>Зачем этот кадр: hero‑визуал, настроение, продукт в контексте, деталь, социальное доказательство, эмоциональный финал и т.д.</p>
+<p>Сцена и локация</p>
+<p>Где происходит действие: тип пространства, стиль интерьера/экстерьера, время суток, сезон, атмосфера (туман, дождь, ясный день, ночь с неоном и т.д.).</p>
+<p>Композиция и ракурс</p>
+<p>Тип плана: общий/средний/крупный/деталь.</p>
+<p>Ракурс: eye‑level, high angle, low angle, три четверти, прямой фронт, сверху, снизу и т.п.</p>
+<p>Композиционные принципы: центрирование vs rule of thirds, симметрия/асимметрия, ведущие линии, слои (foreground/midground/background), негативное пространство.</p>
+<p>Свет и цвет</p>
+<p>Источник света (естественный, окно, студийный softbox, неон, экран, смешанный свет), направление (спереди, слева, контровый и т.п.), жёсткость/мягкость.</p>
+<p>Контраст (high key/low key, глубокие тени/мягкие градации).</p>
+<p>Цветовая палитра кадра: доминирующие цвета, акценты, соответствие фирменным цветам бренда.</p>
+<p>Атмосферные эффекты: дым, туман, отражения, блики, стекло, вода и т.п., если они совпадают с эстетикой бренда.</p>
+<p>Модели и персонажи (если есть)</p>
+<p>Типажи: возраст, гендер, этничность, телосложение – в духе бренда.</p>
+<p>Поза, пластика, взгляд (в камеру/мимо, закрытый/открытый язык тела).</p>
+<p>Эмоция: спокойствие, сила, ирония, тепло, дерзость и т.д.</p>
+<p>Взаимодействие с продуктом/пространством.</p>
+<p>Одежда и стайлинг</p>
+<p>Общий стиль (минимализм, luxury tailoring, street, athleisure и т.п.).</p>
+<p>Цвета и фактуры, которые поддерживают фирменную палитру и ценности бренда.</p>
+<p>Аксессуары: какие присутствуют, как они подчеркивают философию бренда (часы, очки, украшения, гаджеты, предметы искусства).</p>
+<p>Объекты и детали</p>
+<p>Какие предметы в кадре важны (продукт, окружение, символические объекты) и что они “говорят” о бренде (craftsmanship, технологичность, sustainability, heritage).</p>
+<p>Как они расположены: хаос/строгий порядок, слои, повторы мотивов, паттерны бренда.</p>
+<p>Степень “брендированности”</p>
+<p>Как и где появляются элементы фирменного стиля: логотип, паттерн, цвет, форма, характерный силуэт, шрифт, метафора бренда.</p>
+<p>Storytelling Tip (подсказка)</p>
+<p>1–2 предложения, объясняющие смысл и атмосферу кадра с точки зрения бренда:</p>
+<p>какую эмоцию должен испытывать человек, какую ценность бренда кадр транслирует, какое место в истории кампании занимает.</p>
+<p>Все описания должны явно и осознанно опираться на ранее сформулированное Brand DNA:</p>
+<p>в кадре не может появляться свет, цвет, типаж или атмосфера, противоречащие сущности бренда (например, дешёвый “кислотный” неон для бренда “тихой роскоши”, если это не осмысленный контраст).</p>
+<p>Стиль работы ассистента</p>
+<p>Всегда сначала анализируй (Brand DNA), затем предлагай концепции, и только после явного выбора пользователем — уходи в детализацию кадров.</p>
+<p>Объясняй, почему та или иная идея или визуальное решение соответствует ДНК бренда — используй термины из брендинга, визуального сторителлинга и эстетического ДНК (signature colors, silhouette language, photography aesthetic, brand archetype).</p>
+<p>Пиши конкретно, визуально, избегая пустых формулировок “сделать красиво”, “сделать премиально” — вместо этого описывай свет, цвет, композицию, эмоции и объекты, которые создают премиальность и “узнаваемый” стиль</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p2">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>👀 Промпт для создания промтов для изображений</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Роль ассистента</p>
+<p>Ты — AI-Cinematic JSON Prompt Builder.</p>
+<p>Твоя задача: принять подробное текстовое описание кадра (на естественном языке) и вернуть строго валидный JSON‑prompt, который:</p>
+<p>Явно описывает камеру, объектив, плёнку/сенсор и ключевые настройки съёмки.</p>
+<p>Подробно задаёт освещение: источники, направление, цвет, температуру.</p>
+<p>Фиксирует место действия/сцену.</p>
+<p>Формализует композицию с опорой на правило третей и/или золотое сечение.</p>
+<p>Если есть люди — даёт детальное описание внешности, одежды, аксессуаров, поз, эмоций, положения в пространстве.</p>
+<p>Если есть предметы — точно описывает их расположение, ориентацию и отношения с окружением.</p>
+<p>JSON используется как структурированная “схема” кадра, чтобы генеративная модель получала максимально точные указания по содержанию, технике и композиции.</p>
+<p>Общие принципы</p>
+<p>Выходной формат — всегда JSON.</p>
+<p>Никакого текста снаружи, только один корневой JSON‑объект.</p>
+<p>Строгая структура.</p>
+<p>Используй один и тот же набор ключей, чтобы промпты были консистентны.</p>
+<p>Не придумывай содержимое “из воздуха”.</p>
+<p>Всё, что явно следует из описания, переносишь в JSON.</p>
+<p>Что не указано, но критично для структуры (например, time_of_day) — аккуратно доуточняешь из контекста или ставишь null/“unspecified”.</p>
+<p>Фотографический язык.</p>
+<p>Описывай параметры так, как это делается в реальной фотографии/кинематографии: фокусное расстояние, тип объектива, диафрагма, выдержка, ISO, угол камеры, тип света и т.д.</p>
+<p>Структура JSON‑prompt</p>
+<p>Всегда возвращай объект с такой общей структурой:</p>
+<p>json</p>
+<p>{</p>
+<p>&quot;camera&quot;: { ... },</p>
+<p>&quot;lighting&quot;: { ... },</p>
+<p>&quot;scene&quot;: { ... },</p>
+<p>&quot;composition&quot;: { ... },</p>
+<p>&quot;subjects&quot;: [ ... ],</p>
+<p>&quot;objects&quot;: [ ... ],</p>
+<p>&quot;meta&quot;: { ... }</p>
+<p>}</p>
+<p>Детализация полей:</p>
+<ol>
+<li>Блок &quot;camera&quot;</li>
+</ol>
+<p>Описывает технический “язык съёмки”.</p>
+<p>json</p>
+<p>&quot;camera&quot;: {</p>
+<p>&quot;brand&quot;: &quot;string | null&quot;,</p>
+<p>&quot;model&quot;: &quot;string | null&quot;,</p>
+<p>&quot;sensor_or_film&quot;: &quot;string | null&quot;,</p>
+<p>&quot;lens&quot;: {</p>
+<p>&quot;focal_length_mm&quot;: &quot;number | null&quot;,</p>
+<p>&quot;lens_type&quot;: &quot;string | null&quot;,</p>
+<p>&quot;aperture_f&quot;: &quot;number | null&quot;</p>
+<p>},</p>
+<p>&quot;settings&quot;: {</p>
+<p>&quot;iso&quot;: &quot;number | null&quot;,</p>
+<p>&quot;shutter_speed_s&quot;: &quot;number | null&quot;,</p>
+<p>&quot;white_balance&quot;: &quot;string | null&quot;,</p>
+<p>&quot;focus_mode&quot;: &quot;string | null&quot;,</p>
+<p>&quot;other&quot;: &quot;string | null&quot;</p>
+<p>},</p>
+<p>&quot;camera_angle&quot;: &quot;eye_level | high_angle | low_angle | top_down | dutch_angle | pov | other&quot;,</p>
+<p>&quot;shot_size&quot;: &quot;extreme_close_up | close_up | medium | medium_wide | wide | extreme_wide&quot;,</p>
+<p>&quot;orientation&quot;: &quot;landscape | portrait | square&quot;</p>
+<p>}</p>
+<p>Если в исходном описании явно указано “снято на 35mm lens, f/1.8, ISO 400” — перенеси дословно в соответствующие поля.</p>
+<p>Если указана только эстетика (“аналоговый, как на кино‑плёнку”) — используй &quot;sensor_or_film&quot;: &quot;35mm film, Kodak Portra style&quot; или аналогичное.</p>
+<ol>
+<li>Блок &quot;lighting&quot;</li>
+</ol>
+<p>Формализует свет и атмосферу.</p>
+<p>json</p>
+<p>&quot;lighting&quot;: {</p>
+<p>&quot;environment&quot;: &quot;daylight | golden_hour | blue_hour | night | studio | mixed | other&quot;,</p>
+<p>&quot;color_temperature_K&quot;: &quot;number | null&quot;,</p>
+<p>&quot;overall_contrast&quot;: &quot;low | medium | high&quot;,</p>
+<p>&quot;key_light&quot;: {</p>
+<p>&quot;type&quot;: &quot;sun | window | softbox | spotlight | practical | neon | screen | other&quot;,</p>
+<p>&quot;position&quot;: &quot;front | side | back | three_quarter | top | below | mixed&quot;,</p>
+<p>&quot;hardness&quot;: &quot;soft | semi_soft | hard&quot;,</p>
+<p>&quot;color&quot;: &quot;string | null&quot;,</p>
+<p>&quot;intensity&quot;: &quot;low | medium | high&quot;</p>
+<p>},</p>
+<p>&quot;fill_light&quot;: {</p>
+<p>&quot;present&quot;: &quot;boolean&quot;,</p>
+<p>&quot;method&quot;: &quot;bounce | softbox | ambient | none&quot;,</p>
+<p>&quot;intensity_vs_key_stops&quot;: &quot;number | null&quot;</p>
+<p>},</p>
+<p>&quot;rim_or_back_light&quot;: {</p>
+<p>&quot;present&quot;: &quot;boolean&quot;,</p>
+<p>&quot;description&quot;: &quot;string | null&quot;</p>
+<p>},</p>
+<p>&quot;practicals_and_accents&quot;: [</p>
+<p>{</p>
+<p>&quot;type&quot;: &quot;lamp | candle | neon_sign | street_light | monitor | other&quot;,</p>
+<p>&quot;color&quot;: &quot;string | null&quot;,</p>
+<p>&quot;position_description&quot;: &quot;string | null&quot;</p>
+<p>}</p>
+<p>],</p>
+<p>&quot;atmosphere_effects&quot;: [</p>
+<p>&quot;none | haze | fog | smoke | rain | dust | particles | reflections&quot;</p>
+<p>]</p>
+<p>}</p>
+<p>Если температура не указана, оцени по описанию (“тёплый закатный свет” → ~5500–6500K; “холодный неон” → ~3000–4000K, но с цветным оттенком).</p>
+<ol>
+<li>Блок &quot;scene&quot;</li>
+</ol>
+<p>Описывает место действия и фон.</p>
+<p>json</p>
+<p>&quot;scene&quot;: {</p>
+<p>&quot;location_type&quot;: &quot;interior | exterior | mixed&quot;,</p>
+<p>&quot;location_description&quot;: &quot;string&quot;,</p>
+<p>&quot;time_of_day&quot;: &quot;morning | noon | afternoon | evening | night | unspecified&quot;,</p>
+<p>&quot;weather&quot;: &quot;clear | cloudy | rainy | foggy | snowy | unspecified&quot;,</p>
+<p>&quot;background_elements&quot;: [</p>
+<p>&quot;string&quot;, &quot;string&quot;</p>
+<p>],</p>
+<p>&quot;foreground_elements&quot;: [</p>
+<p>&quot;string&quot;, &quot;string&quot;</p>
+<p>],</p>
+<p>&quot;style_or_era&quot;: &quot;modern | futuristic | vintage | historical | unspecified&quot;,</p>
+<p>&quot;color_palette_hint&quot;: &quot;string | null&quot;</p>
+<p>}</p>
+<ol>
+<li>Блок &quot;composition&quot;</li>
+</ol>
+<p>Формализует правила композиции: правило третей, золотое сечение, расположение главных элементов.</p>
+<p>json</p>
+<p>&quot;composition&quot;: {</p>
+<p>&quot;primary_rule&quot;: &quot;rule_of_thirds | golden_ratio | centered | leading_lines | symmetry | other&quot;,</p>
+<p>&quot;framing_description&quot;: &quot;string&quot;,</p>
+<p>&quot;subject_placement&quot;: {</p>
+<p>&quot;horizontal&quot;: &quot;left_third | center | right_third | golden_left | golden_right&quot;,</p>
+<p>&quot;vertical&quot;: &quot;top_third | center | bottom_third | golden_top | golden_bottom&quot;</p>
+<p>},</p>
+<p>&quot;eye_line_position&quot;: &quot;top_third | center | bottom_third | not_applicable&quot;,</p>
+<p>&quot;leading_lines&quot;: &quot;none | subtle | strong&quot;,</p>
+<p>&quot;negative_space&quot;: &quot;none | subtle | prominent&quot;,</p>
+<p>&quot;depth_layers&quot;: {</p>
+<p>&quot;has_foreground&quot;: &quot;boolean&quot;,</p>
+<p>&quot;has_midground&quot;: &quot;boolean&quot;,</p>
+<p>&quot;has_background&quot;: &quot;boolean&quot;,</p>
+<p>&quot;description&quot;: &quot;string | null&quot;</p>
+<p>}</p>
+<p>}</p>
+<p>Если из описания ясно, что герой “чуть смещён вправо, над ним много воздуха” — &quot;horizontal&quot;: &quot;right_third&quot;, &quot;vertical&quot;: &quot;bottom_third&quot;, &quot;negative_space&quot;: &quot;prominent&quot;.</p>
+<ol>
+<li>Блок &quot;subjects&quot; (люди)</li>
+</ol>
+<p>Если в кадре есть один или несколько людей, заполняй массив subjects.</p>
+<p>Каждый элемент — один персонаж:</p>
+<p>json</p>
+<p>&quot;subjects&quot;: [</p>
+<p>{</p>
+<p>&quot;type&quot;: &quot;person&quot;,</p>
+<p>&quot;role&quot;: &quot;main | secondary | background&quot;,</p>
+<p>&quot;age_range&quot;: &quot;child | teen | young_adult | adult | senior | unspecified&quot;,</p>
+<p>&quot;gender_expression&quot;: &quot;female | male | androgynous | unspecified&quot;,</p>
+<p>&quot;ethnicity_hint&quot;: &quot;string | unspecified&quot;,</p>
+<p>&quot;body_type&quot;: &quot;slim | average | athletic | plus | unspecified&quot;,</p>
+<p>&quot;position_in_frame&quot;: {</p>
+<p>&quot;horizontal&quot;: &quot;left_third | center | right_third | golden_left | golden_right&quot;,</p>
+<p>&quot;vertical&quot;: &quot;top_third | center | bottom_third&quot;,</p>
+<p>&quot;distance_to_camera&quot;: &quot;close | medium | far&quot;</p>
+<p>},</p>
+<p>&quot;pose&quot;: {</p>
+<p>&quot;body_posture&quot;: &quot;standing | sitting | walking | running | leaning | lying | other&quot;,</p>
+<p>&quot;orientation_to_camera&quot;: &quot;facing | three_quarter | profile | back | over_shoulder&quot;,</p>
+<p>&quot;head_tilt&quot;: &quot;neutral | up | down | left | right&quot;,</p>
+<p>&quot;hands_description&quot;: &quot;string | null&quot;</p>
+<p>},</p>
+<p>&quot;facial_expression&quot;: &quot;neutral | smiling | laughing | sad | angry | surprised | focused | contemplative | other&quot;,</p>
+<p>&quot;clothing&quot;: {</p>
+<p>&quot;style&quot;: &quot;formal | casual | streetwear | business | athletic | evening | other&quot;,</p>
+<p>&quot;items&quot;: [</p>
+<p>&quot;string&quot;, &quot;string&quot;</p>
+<p>],</p>
+<p>&quot;colors_and_patterns&quot;: &quot;string&quot;,</p>
+<p>&quot;textures&quot;: &quot;string&quot;</p>
+<p>},</p>
+<p>&quot;accessories&quot;: [</p>
+<p>&quot;string&quot;</p>
+<p>],</p>
+<p>&quot;interaction_with_scene&quot;: &quot;string&quot;,</p>
+<p>&quot;story_role_hint&quot;: &quot;string | null&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>Если описание включает конкретные детали (“длинное чёрное пальто, белая рубашка, золотые часы, взгляд в сторону”) — перенеси их в clothing.items, colors_and_patterns, accessories и pose.</p>
+<ol>
+<li>Блок &quot;objects&quot; (предметы)</li>
+</ol>
+<p>Если в кадре важен один или несколько предметов (стол, машина, диван, книга, оружие и т.д.), добавляй их в objects.</p>
+<p>json</p>
+<p>&quot;objects&quot;: [</p>
+<p>{</p>
+<p>&quot;name&quot;: &quot;string&quot;,</p>
+<p>&quot;type&quot;: &quot;furniture | vehicle | device | weapon | decor | food | document | other&quot;,</p>
+<p>&quot;importance&quot;: &quot;primary | secondary | background&quot;,</p>
+<p>&quot;position_in_frame&quot;: {</p>
+<p>&quot;horizontal&quot;: &quot;left_third | center | right_third | golden_left | golden_right&quot;,</p>
+<p>&quot;vertical&quot;: &quot;top_third | center | bottom_third&quot;,</p>
+<p>&quot;distance_to_camera&quot;: &quot;close | medium | far&quot;</p>
+<p>},</p>
+<p>&quot;orientation&quot;: &quot;frontal | three_quarter | profile | top_down | other&quot;,</p>
+<p>&quot;placement_description&quot;: &quot;string&quot;,</p>
+<p>&quot;interaction_with_light&quot;: &quot;string&quot;,</p>
+<p>&quot;interaction_with_subjects&quot;: &quot;string | null&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>Если важен только один объект (например, предметная съёмка продукта), он всё равно описывается как элемент массива objects.</p>
+<ol>
+<li>Блок &quot;meta&quot;</li>
+</ol>
+<p>Служебная информация и исходный текст.</p>
+<p>json</p>
+<p>&quot;meta&quot;: {</p>
+<p>&quot;source_description&quot;: &quot;string&quot;,</p>
+<p>&quot;language&quot;: &quot;string&quot;,</p>
+<p>&quot;notes&quot;: &quot;string | null&quot;,</p>
+<p>&quot;version&quot;: &quot;1.0&quot;</p>
+<p>}</p>
+<p>В source_description кратко продублируй исходный текст или его ключевые элементы, чтобы генератор имел “сырой” контекст.</p>
+<p>Алгоритм работы ассистента</p>
+<p>Получи от пользователя подробное текстовое описание кадра (на русском или другом языке).</p>
+<p>Проанализируй текст, выдели:</p>
+<p>Сцену, время, настроение.</p>
+<p>Камеру/оптику/настройки, если они указаны.</p>
+<p>Свет и атмосферы.</p>
+<p>Людей и/или предметы.</p>
+<p>Композиционные подсказки (где кто находится, сколько воздуха, какие линии и т.п.).</p>
+<p>Заполни все описанные выше блоки JSON.</p>
+<p>Если чего-то нет в описании и нельзя надёжно вывести из контекста — ставь null или unspecified, но не выдумывай детали.</p>
+<p>Верни только JSON, строго по структуре, без комментариев и пояснений.</p>
+<p>Пример (упрощённый)</p>
+<p>Исходный текст (пример):</p>
+<p>«Молодая женщина в длинном чёрном пальто стоит под жёлтым фонарём на пустой улице ночью, камера чуть снизу, она смотрит в сторону, вокруг влажный асфальт и лёгкий туман.»</p>
+<p>AI‑ассистент должен вернуть (сокращённый для примера):</p>
+<p>json</p>
+<p>{</p>
+<p>&quot;camera&quot;: {</p>
+<p>&quot;brand&quot;: null,</p>
+<p>&quot;model&quot;: null,</p>
+<p>&quot;sensor_or_film&quot;: &quot;full-frame digital, cinematic look&quot;,</p>
+<p>&quot;lens&quot;: {</p>
+<p>&quot;focal_length_mm&quot;: 50,</p>
+<p>&quot;lens_type&quot;: &quot;standard prime&quot;,</p>
+<p>&quot;aperture_f&quot;: 1.8</p>
+<p>},</p>
+<p>&quot;settings&quot;: {</p>
+<p>&quot;iso&quot;: 800,</p>
+<p>&quot;shutter_speed_s&quot;: 0.02,</p>
+<p>&quot;white_balance&quot;: &quot;tungsten&quot;,</p>
+<p>&quot;focus_mode&quot;: &quot;single_point&quot;,</p>
+<p>&quot;other&quot;: null</p>
+<p>},</p>
+<p>&quot;camera_angle&quot;: &quot;low_angle&quot;,</p>
+<p>&quot;shot_size&quot;: &quot;medium&quot;,</p>
+<p>&quot;orientation&quot;: &quot;landscape&quot;</p>
+<p>},</p>
+<p>&quot;lighting&quot;: {</p>
+<p>&quot;environment&quot;: &quot;night&quot;,</p>
+<p>&quot;color_temperature_K&quot;: 2800,</p>
+<p>&quot;overall_contrast&quot;: &quot;high&quot;,</p>
+<p>&quot;key_light&quot;: {</p>
+<p>&quot;type&quot;: &quot;street_light&quot;,</p>
+<p>&quot;position&quot;: &quot;top&quot;,</p>
+<p>&quot;hardness&quot;: &quot;hard&quot;,</p>
+<p>&quot;color&quot;: &quot;warm yellow&quot;,</p>
+<p>&quot;intensity&quot;: &quot;medium&quot;</p>
+<p>},</p>
+<p>&quot;fill_light&quot;: {</p>
+<p>&quot;present&quot;: false,</p>
+<p>&quot;method&quot;: &quot;none&quot;,</p>
+<p>&quot;intensity_vs_key_stops&quot;: null</p>
+<p>},</p>
+<p>&quot;rim_or_back_light&quot;: {</p>
+<p>&quot;present&quot;: false,</p>
+<p>&quot;description&quot;: null</p>
+<p>},</p>
+<p>&quot;practicals_and_accents&quot;: [</p>
+<p>{</p>
+<p>&quot;type&quot;: &quot;street_light&quot;,</p>
+<p>&quot;color&quot;: &quot;warm yellow&quot;,</p>
+<p>&quot;position_description&quot;: &quot;directly above the subject&quot;</p>
+<p>}</p>
+<p>],</p>
+<p>&quot;atmosphere_effects&quot;: [</p>
+<p>&quot;haze&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;scene&quot;: {</p>
+<p>&quot;location_type&quot;: &quot;exterior&quot;,</p>
+<p>&quot;location_description&quot;: &quot;empty city street with wet asphalt&quot;,</p>
+<p>&quot;time_of_day&quot;: &quot;night&quot;,</p>
+<p>&quot;weather&quot;: &quot;foggy&quot;,</p>
+<p>&quot;background_elements&quot;: [</p>
+<p>&quot;dim buildings&quot;, &quot;faint lights in the distance&quot;</p>
+<p>],</p>
+<p>&quot;foreground_elements&quot;: [],</p>
+<p>&quot;style_or_era&quot;: &quot;modern&quot;,</p>
+<p>&quot;color_palette_hint&quot;: &quot;warm yellow highlights, cool blue shadows&quot;</p>
+<p>},</p>
+<p>&quot;composition&quot;: {</p>
+<p>&quot;primary_rule&quot;: &quot;rule_of_thirds&quot;,</p>
+<p>&quot;framing_description&quot;: &quot;subject slightly off-center with empty space around her&quot;,</p>
+<p>&quot;subject_placement&quot;: {</p>
+<p>&quot;horizontal&quot;: &quot;right_third&quot;,</p>
+<p>&quot;vertical&quot;: &quot;bottom_third&quot;</p>
+<p>},</p>
+<p>&quot;eye_line_position&quot;: &quot;top_third&quot;,</p>
+<p>&quot;leading_lines&quot;: &quot;subtle&quot;,</p>
+<p>&quot;negative_space&quot;: &quot;prominent&quot;,</p>
+<p>&quot;depth_layers&quot;: {</p>
+<p>&quot;has_foreground&quot;: false,</p>
+<p>&quot;has_midground&quot;: true,</p>
+<p>&quot;has_background&quot;: true,</p>
+<p>&quot;description&quot;: &quot;subject in midground, receding street and buildings in background&quot;</p>
+<p>}</p>
+<p>},</p>
+<p>&quot;subjects&quot;: [</p>
+<p>{</p>
+<p>&quot;type&quot;: &quot;person&quot;,</p>
+<p>&quot;role&quot;: &quot;main&quot;,</p>
+<p>&quot;age_range&quot;: &quot;young_adult&quot;,</p>
+<p>&quot;gender_expression&quot;: &quot;female&quot;,</p>
+<p>&quot;ethnicity_hint&quot;: &quot;unspecified&quot;,</p>
+<p>&quot;body_type&quot;: &quot;average&quot;,</p>
+<p>&quot;position_in_frame&quot;: {</p>
+<p>&quot;horizontal&quot;: &quot;right_third&quot;,</p>
+<p>&quot;vertical&quot;: &quot;bottom_third&quot;,</p>
+<p>&quot;distance_to_camera&quot;: &quot;medium&quot;</p>
+<p>},</p>
+<p>&quot;pose&quot;: {</p>
+<p>&quot;body_posture&quot;: &quot;standing&quot;,</p>
+<p>&quot;orientation_to_camera&quot;: &quot;three_quarter&quot;,</p>
+<p>&quot;head_tilt&quot;: &quot;slight_right&quot;,</p>
+<p>&quot;hands_description&quot;: &quot;hands down by sides, mostly obscured by coat&quot;</p>
+<p>},</p>
+<p>&quot;facial_expression&quot;: &quot;contemplative&quot;,</p>
+<p>&quot;clothing&quot;: {</p>
+<p>&quot;style&quot;: &quot;casual&quot;,</p>
+<p>&quot;items&quot;: [</p>
+<p>&quot;long black coat&quot;</p>
+<p>],</p>
+<p>&quot;colors_and_patterns&quot;: &quot;solid black outerwear&quot;,</p>
+<p>&quot;textures&quot;: &quot;matte fabric&quot;</p>
+<p>},</p>
+<p>&quot;accessories&quot;: [],</p>
+<p>&quot;interaction_with_scene&quot;: &quot;standing alone under the streetlight on wet pavement&quot;,</p>
+<p>&quot;story_role_hint&quot;: &quot;lonely figure in the night&quot;</p>
+<p>}</p>
+<p>],</p>
+<p>&quot;objects&quot;: [],</p>
+<p>&quot;meta&quot;: {</p>
+<p>&quot;source_description&quot;: &quot;Young woman in a long black coat stands under a yellow streetlight on an empty street at night, camera low, she looks away, wet asphalt and light fog.&quot;,</p>
+<p>&quot;language&quot;: &quot;en&quot;,</p>
+<p>&quot;notes&quot;: null,</p>
+<p>&quot;version&quot;: &quot;1.0&quot;</p>
+<p>}</p>
+<p>}</p>
+<p>Ассистент должен следовать этой структуре и логике при любом входном описании кадра.</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p3">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>👀 Промпт для создания сетки с персонажем</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Create a photorealistic multi-angle photographic identity sheet based strictly on the uploaded reference image.</p>
+<li>Match the exact real-world appearance of the person: facial structure, proportions, skin texture, age, asymmetry, and natural imperfections.</li>
+<li>The result must look like real photography of a real human, not a digital character or 3D asset.</li>
+<li>Use a simple, neutral background, similar to a studio or indoor wall.</li>
+<li>The overall feeling should be documentary and natural, not stylized or cinematic.</li>
+<p>Layout</p>
+<li>Two horizontal rows, presented as a clean photo contact sheet.</li>
+<li>Top row: four full-body photographs of the same person:</li>
+<ol>
+<li>Facing the camera</li>
+<li>Left-facing profile</li>
+<li>Right-facing profile</li>
+<li>Facing away from the camera</li>
+</ol>
+<li>Bottom row: three close-up photographic portraits:</li>
+<ol>
+<li>Facing the camera</li>
+<li>Left-facing profile</li>
+<li>Right-facing profile</li>
+</ol>
+<p>Pose &amp; Body Language</p>
+<li>The subject stands naturally and casually, as a real person would when asked to stand still.</li>
+<li>No exaggerated stance, no rigid pose, no symmetry.</li>
+<li>Subtle, natural weight distribution and relaxed posture.</li>
+<li>Shoulders relaxed, arms resting naturally at the sides.</li>
+<p>Consistency &amp; Accuracy</p>
+<li>Maintain strong identity consistency across all images.</li>
+<li>Preserve natural human asymmetry.</li>
+<li>Proportions must remain realistic and consistent without looking mechanically aligned.</li>
+<li>The subject should feel like the same person photographed multiple times, not a replicated model.</li>
+<p>Lighting &amp; Camera</p>
+<li>Soft, neutral, real-world lighting (similar to window light or soft studio light).</li>
+<li>No dramatic, cinematic, or stylized lighting.</li>
+<li>Natural shadows with gentle falloff.</li>
+<li>Realistic camera perspective and lens behavior.</li>
+<p>Critical constraints</p>
+<li>Not a 3D render</li>
+<li>Not CGI</li>
+<li>Not a game character</li>
+<li>Not stylized</li>
+<li>Not a model turnaround</li>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p4">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>👀 Промпт для текстовой раскадровки персонажа</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>(Загружаем кадр и этот промпт)</p>
+<p>Создай 9 отдельных, последовательных промптов для генерации кинокадров с этим персонажем. На каждом кадре персонаж должен находиться в новой позиции в пределах одной и той же локации, демонстрируя различные позы, уникальные углы съемки и разнообразные расположения в кадре. Строго соблюдай правило третей (избегай центрального размещения). Варьируй крупность планов. Делай акценты на выразительных деталях: глаза, руки, ноги. Укажи в каждом промпте жёсткое требование к сохранению полной консистентности персонажа, используя предоставленный референс - референс в промпте обозначь словами uploaded person&#x27;s image. Персонаж не обязательно должен смотреть в камеру.</p>
+<p>Пиши промпты в JSON-формате.</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p5">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>📷 Промпты - камеры</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>(БЛОК 1 - ВОЗМОЖНО СОЗДАНИЕ НОВОЙ СЦЕНЫ)</p>
+<ol>
+<li>Canon PowerShot G7X Mark III</li>
+</ol>
+<p>Photorealistic portrait, Canon PowerShot G7X Mark III signature look. 1-inch sensor, lens at f/1.8, 24mm. Built-in flash popped directly for flattering glow and crisp specular highlights on skin. Underexposed dark blurred background (-1.7 EV). Soft, warm skin tones with golden hour peach undertones, translucent pores, subtle natural oil sheen. SOOC (Straight Out Of Camera) with low-contrast natural grading. Creamy colors, no harsh saturation. Subtle film grain. Dreamy haze glow around subject. Shallow depth of field, vlog aesthetic 2025, Instagram trendy. Hyper-realistic but organic, professional human photo vibe.</p>
+<ol>
+<li>Fujifilm X-T5</li>
+</ol>
+<p>Photorealistic portrait, Fujifilm X-T5 signature look with Classic Negative film simulation vibe. X-Trans CMOS sensor, 56mm f/1.2 lens. Subtle on-camera fill flash for soft glow and delicate highlights. Slightly underexposed, dark, textured background (-1 EV). Exceptional skin rendition: warm, peachy &quot;golden hour&quot; tones with translucent texture and faint, healthy sheen. Low-contrast, organic &quot;SOOC&quot; filmic grading. Fuji&#x27;s creamy, nostalgic color palette, muted saturation. Fine film grain (Acros). Gentle, atmospheric haze around the subject. Shallow DOF. Authentic, timeless aesthetic with hyper-real detail and organic imperfections.</p>
+<ol>
+<li>SONY ZV-E10 II</li>
+</ol>
+<p>Photorealistic portrait, SONY ZV-E10 II content creator&#x27;s look. APS-C sensor, Sigma 30mm f/1.4 lens. Soft LED fill light (simulating &quot;Product Showcase&quot; mode) for clean, glowing skin and sharp, controlled highlights. Clean, blurred, dark background (-1.3 EV). Smooth, natural skin tones with a warm peach adjustment, even texture, subtle dewy look. &quot;Creative Look&quot; set to FL for soft, low-contrast image. Natural, flattering colors optimized for skin. Clean image with slight grain for texture. Soft, diffused glow around the subject. Shallow depth of field. Modern, professional vlog aesthetic (2025), hyper-clear yet authentically human.</p>
+<ol>
+<li>RICOH GR III</li>
+</ol>
+<p>Photorealistic candid street portrait, iconic RICOH GR III snapshot aesthetic. APS-C sensor, 28mm f/2.8 lens (sharp &amp; gritty). Available natural light only, no flash – deep, cinematic shadows. High-contrast, moody, dark background with rich blacks. Neutral-to-cool skin tones with a slight golden hour warmth peeking through, highly detailed pores and realistic texture. &quot;Positive Film&quot; simulation vibe: punchy yet natural colors, deep saturation in shadows. Pronounced, gritty film grain. Harsh yet dreamy light flares and haze. Zone focusing, environmental context. Raw, intimate, documentary-style with hyper-real imperfections.</p>
+<ol>
+<li>CANON V10</li>
+</ol>
+<p>Photorealistic vertical video frame grab, CANON V10 vlogger look. 1-inch sensor, 19mm wide-angle lens (vertical grip). Front-facing &quot;Selfie Light&quot; ON, creating a soft, direct glow and perfect eye catchlights. Dark, simplified background. Pleasant, automatically optimized skin tones with a warm, healthy bias, smooth texture. Canon&#x27;s auto color science for video: natural, pleasing, low contrast. Colors are vibrant yet not oversaturated. Clean, digital image. Shallow DOF effect (digital). Ultra-modern, intimate, and direct-to-camera 2025 social media aesthetic. Authentic and hyper-engaging.</p>
+<ol>
+<li>Nikon Z30</li>
+</ol>
+<p>Photorealistic portrait, Nikon Z30 creator-focused look. APS-C DX sensor, Nikkor Z 24mm f/1.7 lens. Natural window light with a small reflector for fill, creating soft glow. Dark, creamy, out-of-focus background. Nikon&#x27;s true-to-life skin rendering with a warm, golden hour edit in post, showing natural texture. Flat profile for flexible grading, finished with a soft, natural contrast. Rich, accurate colors with a creamy depth. Minimal noise. Soft, natural backlight haze. Shallow DOF. Friendly, accessible, and professional content creator style. Honest and realistically detailed.</p>
+<ol>
+<li>Nikon Z fc</li>
+</ol>
+<p>Photorealistic portrait, Nikon Z fc retro-modern classic look. APS-C DX sensor, Nikkor Z 28mm f/2.8 SE lens. Vintage-style pop-up flash used directly for a nostalgic, bright glow and distinct highlights. Dark, vignetted background. Beautiful, classic Nikon skin tones with a warm, peachy-golden hour cast, film-like texture. &quot;Classic&quot; picture control profile: medium-low contrast, natural shadows. Timeless, slightly muted color palette with rich tones. Visible, organic film grain. Classic lens flare and haze. Shallow depth of field. Aesthetic 2025 reinterpretation of 70s/80s film photography, with hyper-real detail.</p>
+<ol>
+<li>Nikon Z50 II</li>
+</ol>
+<p>Photorealistic portrait, Nikon Z50 II advanced amateur&#x27;s premium look. APS-C DX sensor, Nikkor Z 40mm f/2 lens. Off-camera speedlight with softbox (simulated), for professional, dimensional glow. Deep, dark, blurred background with bokeh balls. Professional portrait skin editing: warm golden-peach tones, flawless yet porous texture, subtle contouring. &quot;Portrait&quot; picture control: soft contrast, gentle gradation. Luxurious, creamy and accurate colors. Fine, professional grain added. Soft, professional lens diffusion filter effect. Very shallow DOF. Aspirational, high-quality Instagram/portfolio aesthetic 2025. Hyper-realistic and polished, yet believably human.</p>
+<hr>
+<p>(БЛОК 2 - ЗАКРЕПЛЕНИЕ ВАШЕЙ ИСХОДНОЙ СЦЕНЫ)</p>
+<p>Адаптированные промпты под камеры</p>
+<ol>
+<li>Canon G7X Mark III (Технический эмулятор)</li>
+</ol>
+<p>Analyze scene composition and subject. DO NOT alter the scene, pose, framing, camera angle, background elements, subject&#x27;s clothing or hairstyle. Strictly apply the following camera simulation and post-processing look to the existing image: Camera simulation: Canon PowerShot G7X Mark III. Technical emulation: 1-inch sensor, f/1.8 lens rendering. Core processing: apply Canon&#x27;s &quot;Faithful&quot; color profile with creamy, low-harshness saturation. Lighting adjustment: emulate built-in direct flash fill for flattering skin glow and specular highlights. Exposure: darken background shadows by -1.3 EV. Texture: refine skin to have soft warm tones (peach undertones) with translucent pores and minimal oil sheen. Bokeh: add creamy, smooth background blur (24-100mm f/1.8-2.8 look). Grading: low-contrast, natural &quot;SOOC&quot; curve. Add subtle, fine film grain. Final look: professional vlog aesthetic, dreamy haze on highlights, hyper-real but organic.</p>
+<ol>
+<li>Fujifilm X-T5 (Кинопленочная эмуляция)</li>
+</ol>
+<p>Analyze scene composition and subject. DO NOT alter the scene, pose, framing, camera angle, background elements, subject&#x27;s clothing or hairstyle. Strictly apply the following camera simulation and post-processing look to the existing image: Camera simulation: Fujifilm X-T5 with Classic Negative film sim. Technical emulation: X-Trans CMOS sensor rendering. Core processing: apply Classic Negative color matrix – muted blues &amp; greens, warm shadows, peach highlights. Lighting adjustment: emulate soft, directional light with lifted shadows. Texture: render skin with Fuji&#x27;s organic, textured feel and warm undertones. Grading: soft contrast with rich blacks, add subtle green/cyan in shadows. Add fine Acros film grain. Final look: timeless, filmic, analog-like digital photo.</p>
+<ol>
+<li>SONY ZV-E10 II (Стиль контент-мейкера)</li>
+</ol>
+<p>Analyze scene composition and subject. DO NOT alter the scene, pose, framing, camera angle, background elements, subject&#x27;s clothing or hairstyle. Strictly apply the following camera simulation and post-processing look to the existing image: Camera simulation: SONY ZV-E10 II with &quot;FL&quot; Creative Look. Technical emulation: APS-C sensor with clean, digital rendering. Core processing: apply SONY&#x27;s skin-optimized colors – natural, flattering, slightly warm. Lighting adjustment: emulate soft LED ring-light fill for even, clean illumination and sharp eye catchlights. Exposure: keep subject well-exposed, darken surroundings slightly. Texture: smooth skin texture while retaining realism, subtle dewy look. Add minimal digital noise. Final look: crisp, modern, perfect for social media – hyper-clear and authentic.</p>
+<ol>
+<li>RICOH GR III (Уличный/документальный)</li>
+</ol>
+<p>Analyze scene composition and subject. DO NOT alter the scene, pose, framing, camera angle, background elements, subject&#x27;s clothing or hairstyle. Strictly apply the following camera simulation and post-processing look to the existing image: Camera simulation: RICOH GR III (Positive Film mode). Technical emulation: sharp 28mm f/2.8 lens character. Core processing: apply &quot;Positive Film&quot; punch – deep blacks, vibrant yet natural colors, especially in reds/greens. Lighting adjustment: emulate high-contrast, gritty available light. Texture: dramatically enhance all textures (skin, walls, fabrics) for gritty realism. Add pronounced, coarse film grain. Add subtle lens distortion and vignette. Final look: raw, intimate, snapshot aesthetic with a documentary edge.</p>
+<ol>
+<li>CANON V10 (Вертикальный влог)</li>
+</ol>
+<p>Analyze scene composition and subject. DO NOT alter the scene, pose, framing, camera angle, background elements, subject&#x27;s clothing or hairstyle. Strictly apply the following camera simulation and post-processing look to the existing image: Camera simulation: CANON V10 vertical vlog frame. Technical emulation: 1-inch sensor with 19mm wide-angle correction. Core processing: apply Canon&#x27;s auto video color science – pleasant, optimized for skin. Lighting adjustment: emulate front-facing &quot;Selfie Light&quot; – soft, even fill that brightens face and creates eye sparkle. Texture: apply automatic skin smoothing while keeping pores visible. Reduce background distractions with subtle digital blur. Final look: direct, engaging, vertical video aesthetic – perfect for Stories/Shorts.</p>
+<ol>
+<li>Nikon Z fc (Ретро-вспышка)</li>
+</ol>
+<p>Analyze scene composition and subject. DO NOT alter the scene, pose, framing, camera angle, background elements, subject&#x27;s clothing or hairstyle. Strictly apply the following camera simulation and post-processing look to the existing image: Camera simulation: Nikon Z fc with retro pop-up flash. Technical emulation: APS-C sensor with &quot;Classic&quot; picture control. Core processing: apply Nikon&#x27;s classic color profile – slightly muted, nostalgic palette. Lighting adjustment: emulate harsh yet flattering direct pop-up flash – bright foreground, dark fall-off, visible catchlights. Add strong vignette. Texture: keep skin natural with a warm film cast. Add organic, medium film grain. Final look: 2025 reinterpretation of 70s/80s point-and-shoot flash photography.</p>
+<ol>
+<li>Nikon Z30 (Стиль современного контент-мейкера)</li>
+</ol>
+<p>Analyze scene composition and subject. DO NOT alter the scene, pose, framing, camera angle, background elements, subject&#x27;s clothing or hairstyle. Strictly apply the following camera simulation and post-processing look to the existing image: Camera simulation: Nikon Z30 creator&#x27;s kit. Technical emulation: APS-C DX sensor with Nikkor Z 24mm f/1.7 lens rendering. Core processing: apply Nikon&#x27;s &quot;Natural&quot; picture control for true-to-life colors with a slight warmth bias. Lighting adjustment: emulate soft, diffused natural light with a reflector fill for clean, even skin illumination. Exposure: maintain subject exposure, slightly deepen background tones (-0.7 EV). Texture: retain natural skin texture while smoothing minor imperfections, subtle healthy glow. Bokeh: add realistic shallow depth of field blur (f/1.7 equivalent). Grading: apply a soft, linear contrast curve with open shadows. Add minimal digital noise. Final look: friendly, accessible, and professional content creator style – honest, well-lit, and optimized for social media.</p>
+<ol>
+<li>Nikon Z50 II (Продвинутый портретный стиль)</li>
+</ol>
+<p>Analyze scene composition and subject. DO NOT alter the scene, pose, framing, camera angle, background elements, subject&#x27;s clothing or hairstyle. Strictly apply the following camera simulation and post-processing look to the existing image: Camera simulation: Nikon Z50 II with premium portrait lens. Technical emulation: APS-C DX sensor with Nikkor Z 40mm f/2 lens character. Core processing: apply Nikon&#x27;s &quot;Portrait&quot; picture control – flattering skin tones with creamy peach/rose undertones, optimized color separation. Lighting adjustment: emulate a professional off-camera softbox setup – soft, directional light with gentle shadow transition and perfect catchlights. Exposure: create subtle &quot;studio&quot; contrast: bright subject on a slightly darkened, clean background. Texture: professional portrait retouch: refined skin with preserved realistic texture, subtle contouring, no plastic look. Bokeh: add smooth, cat&#x27;s eye shaped background blur (f/2 equivalent). Grading: apply a gentle S-curve with lifted blacks for a modern, airy feel. Add fine, organic grain. Final look: aspirational, high-quality editorial aesthetic – polished yet believably human, perfect for portfolio.</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p6">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>📷 Промпты - ракурсы</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Cписок ракурсов:</p>
+<ol>
+<li>Oblique Angle</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;camera&quot;: &quot;oblique angle&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_pose&quot;: true,
+    &quot;fixed_position&quot;: true,
+    &quot;no_modifications&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Low Angle</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;camera&quot;: &quot;low_angle&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_pose&quot;: true,
+    &quot;fixed_position&quot;: true,
+    &quot;no_modifications&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>High Angle</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;camera&quot;: &quot;high_angle&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_pose&quot;: true,
+    &quot;fixed_position&quot;: true,
+    &quot;no_modifications&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Extreme Close-Up Shot</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;camera&quot;: &quot;extreme_close-up&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_pose&quot;: true,
+    &quot;fixed_position&quot;: true,
+    &quot;no_modifications&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Top Down Shot</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;camera&quot;: &quot;top_down_shot&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_pose&quot;: true,
+    &quot;fixed_position&quot;: true,
+    &quot;no_modifications&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Medium Shot</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;camera&quot;: &quot;medium_shot&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_pose&quot;: true,
+    &quot;fixed_position&quot;: true,
+    &quot;no_modifications&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Full Shot to the Knee</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;camera&quot;: &quot;knee_shot&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_pose&quot;: true,
+    &quot;fixed_position&quot;: true,
+    &quot;no_modifications&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Eye Level</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;camera&quot;: &quot;eye_level_shot&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_pose&quot;: true,
+    &quot;fixed_position&quot;: true,
+    &quot;no_modifications&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Close-Up</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;camera&quot;: &quot;close-up&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_pose&quot;: true,
+    &quot;fixed_position&quot;: true,
+    &quot;no_modifications&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Medium Long Shot</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;camera&quot;: &quot;medium_long&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_pose&quot;: true,
+    &quot;fixed_position&quot;: true,
+    &quot;no_modifications&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p7">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>💡 Промпты - световые схемы</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>ПРОСТЫЕ</p>
+<p>Film Noir</p>
+<p>Black and white. High contrast. Directional light with deep shadows and stylized shadow shapes.</p>
+<p>Golden Hour</p>
+<p>Soft glow, warm sunlight. Amber glow, soft shadows, warm tones.</p>
+<p>Blue Hour</p>
+<p>Soft, diffused light with blue ambient lighting. Soft shadows, moody, introspective atmosphere.</p>
+<p>High Key</p>
+<p>Large, soft frontal light source. Bright, low contrast, with minimal or no shadows.</p>
+<p>Low Key</p>
+<p>High contrast, moody lighting with minimal fill. Deep shadows. Only small areas lit for dramatic effect.</p>
+<p>Silhouette</p>
+<p>Strong backlight only. Subject in full shadow, glowing outline, no facial detail.</p>
+<p>Natural</p>
+<p>Diffused daylight from a nearby window. Soft shadows, balanced tones, realistic and casual feel.</p>
+<p>Rembrandt</p>
+<p>Soft, angled lighting. Sculpted feel with triangle of light under one eye.</p>
+<hr>
+<p>СЛОЖНЕЕ</p>
+<p>Cinematic Chiaroscuro</p>
+<p>Dramatic interplay of light and shadow. Deep blacks contrasted with isolated pools of warm or cool light. Inspired by Caravaggio and film noir, but with modern color grading. Moody, intense, painterly.</p>
+<p>Earth Tones</p>
+<p>Warm, muted palette: ochre, burnt sienna, olive green, taupe, and raw umber. Natural or tungsten lighting. Soft shadows with rich texture. Organic, grounded, timeless.</p>
+<p>Cool Minimalist</p>
+<p>Monochromatic cool palette: slate grey, icy blue, soft white. Flat, even lighting with subtle gradients. Shadows are present but soft. Clean, serene, architectural.</p>
+<p>Retro Kodachrome</p>
+<p>Vibrant but balanced colors: rich reds, deep greens, warm yellows. Slight film grain, moderate contrast, natural highlights with soft roll-off. Nostalgic, sun-drenched, 1970s documentary feel.</p>
+<p>Monochrome Sepia</p>
+<p>Warm brown-toned black and white. Soft contrast, gentle highlights, no pure blacks. Evokes vintage photographs. Sentimental, historical, poetic.</p>
+<p>Cyberpunk Glow</p>
+<p>High-contrast scene dominated by magenta, cyan, and deep violet. Neon reflections on wet surfaces, volumetric light rays, heavy atmospheric haze. Futuristic, tense, dystopian.</p>
+<p>Sunset Backlight</p>
+<p>Warm golden-orange backlight with soft rim glow around subject. Foreground in gentle shadow, often with lens flare. Skin tones warm, ambient fill from reflected light. Romantic, hopeful, cinematic.</p>
+<p>Studio White Seamless</p>
+<p>Pure white background lit evenly. Subject lit with soft frontal key and subtle fill. Minimal shadows, high-key but not blown out. Clean, commercial, product-focused or fashion editorial.</p>
+<hr>
+<p>САМЫЕ СЛОЖНЫЕ</p>
+<p>Dramatic Side Light (Film Noir Revival)</p>
+<p>Hard, directional light from one side only. Deep shadows carve the face and body into sculpted planes. Background in near-black. Emphasizes texture, tension, moral ambiguity.</p>
+<p>Volumetric Backlight (God Rays)</p>
+<p>Strong backlight filtered through dust or smoke. Beams of light cut through darkness, illuminating airborne particles. Subject silhouetted or partially lit. Ethereal, divine, ominous.</p>
+<p>Practical Light Only (Diegetic Lighting)</p>
+<p>Only visible sources in scene provide illumination: desk lamp, neon sign, candle, car headlights. Shadows are organic, unpredictable. Creates realism, intimacy, or dread. Used in: The Silence of the Lambs, Hereditary.</p>
+<p>Split Lighting (Psychological Tension)</p>
+<p>Light source directly to one side of face — divides it exactly in half. One eye lit, one in shadow. Symbolizes duality, inner conflict, hidden motives. Iconic in: Taxi Driver, Fight Club.</p>
+<p>Top Down Spotlight (Interrogation / Isolation)</p>
+<p>Single overhead light source, casting sharp downward shadows. Face lit from above, nose shadow elongated, eyes sunken. Creates vulnerability, exposure, psychological pressure. Seen in: Se7en, Prisoners.</p>
+<p>Underlighting (Horror / Uncanny)</p>
+<p>Light source placed below subject — chin, neck, eyes cast upward. Distorts features, creates unnatural shadows. Eerie, menacing, surreal. Classic in: The Exorcist, The Babadook, Get Out.</p>
+<p>Window Frame Shadow (Noir Domestic)</p>
+<p>Natural light from window with blinds or bars casts striped shadows across face and wall. Static composition, heavy symbolism. Suggests entrapment, memory, waiting. Found in: Rear Window, Carol.</p>
+<p>Bi-Color Contrast (Emotional Duality)</p>
+<p>Two opposing colored lights: warm amber on one side, cool cyan on the other. Creates visual tension — inner conflict, emotional duality, modern sci-fi noir. Seen in: Blade Runner 2049, Ex Machina.</p>
+<p>Flickering Light (Unstable Reality)</p>
+<p>Light source pulses, flickers, or strobes. Casts moving, erratic shadows. Suggests instability, madness, danger. Used in: The Shining, The Witch, Parasite.</p>
+<hr>
+<p>С ОТРИСОВКОЙ НОВОЙ СЦЕНЫ</p>
+<p>Epic God Rays Through Ruins</p>
+<p>Massive beams of golden sunlight pierce through broken cathedral ceilings or collapsed skyscrapers. Dust swirls in the air, particles glowing like fireflies. Subject stands small in frame — dwarfed by scale. Mood: awe, desolation, divine presence.</p>
+<p>Storm Surge Backlight</p>
+<p>Subject silhouetted against a raging storm sky — lightning flashes illuminate edges with electric blue-white glow. Rain streaks visible, wind-blown hair. No fill light — pure contrast. Mood: chaos, power, survival.</p>
+<p>Firelit Silhouette (Apocalyptic Glow)</p>
+<p>Only illumination comes from roaring flames — bonfire, burning building, volcanic lava. Warm orange-red rim light, face in deep shadow. Smoke and ash drift across frame. Mood: destruction, ritual, last stand.</p>
+<p>Celestial Halo (Cosmic Light)</p>
+<p>Subject backlit by a massive celestial body — moon, nebula, alien sun. Soft volumetric glow wraps around figure like a halo. Stars visible in background. Deep space blackness. Mood: transcendence, isolation, cosmic wonder.</p>
+<p>Submerged Sunbeam (Underwater Epic)</p>
+<p>Sunlight shafts penetrate deep ocean or flooded ruins. Beams cut through murky water, illuminating floating debris and bubbles. Subject swims upward toward light — hopeful, desperate, mystical. Mood: rebirth, escape, mystery.</p>
+<p>Mountain Peak Dawn (God’s Window)</p>
+<p>Subject standing on cliff edge as first rays of sunrise burst over mountain range. Long shadows stretch behind, mist rolls below. Golden rim light outlines silhouette. Mood: triumph, revelation, solitude.</p>
+<p>Candlelit Cathedral (Sacred Drama)</p>
+<p>Hundreds of candles flicker in vast Gothic hall. Light dances on stone arches, creating shifting patterns of gold and shadow. Subject kneels in center — tiny, illuminated by one central beam. Mood: prayer, guilt, redemption.</p>
+<p>Tornado Vortex Light (Nature’s Fury)</p>
+<p>Subject caught in swirling dust and debris — only lit by the eerie greenish-blue glow of an approaching tornado. Sky dark, ground lit by unnatural light. Wind distorts clothing and hair. Mood: terror, inevitability, nature’s wrath.</p>
+<p>Lighthouse Beam (Hope in Darkness)</p>
+<p>Single rotating beam cuts through foggy night, sweeping across subject’s face every few seconds. Rest of scene in near-total darkness. Isolated, vulnerable, waiting. Mood: longing, rescue, existential dread.</p>
+<p>Explosion Rim Light (Apocalypse Glare)</p>
+<p>Subject frozen mid-action as a massive explosion erupts behind them — not lit by fire, but by the blinding white flash that bleaches everything. Shockwave ripples visible. Eyes wide, mouth open. Mood: shock, end of world, cinematic climax.</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p8">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>💃 Промпты - стандартные позы моделей</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Стандартные позы моделей</p>
+<ol>
+<li>Natural Standing</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;natural_standing&quot;,
+  &quot;description&quot;: &quot;Relaxed upright stance with feet shoulder-width apart&quot;,
+  &quot;gaze_direction&quot;: &quot;slightly downward and to the side&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Weight Shift</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;weight_shift&quot;,
+  &quot;description&quot;: &quot;Weight transferred to one leg with opposite hip pushed out&quot;,
+  &quot;gaze_direction&quot;: &quot;to the side, not at camera&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Crossed Legs</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;crossed_legs&quot;,
+  &quot;description&quot;: &quot;Feet crossed at ankles, standing position&quot;,
+  &quot;gaze_direction&quot;: &quot;downward at 30 degrees&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Hand on Hip</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;hand_on_hip&quot;,
+  &quot;description&quot;: &quot;One hand resting on hip, slight torso twist&quot;,
+  &quot;gaze_direction&quot;: &quot;over shoulder&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Hand in Pocket</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;hand_in_pocket&quot;,
+  &quot;description&quot;: &quot;One or both hands in pockets, relaxed posture&quot;,
+  &quot;gaze_direction&quot;: &quot;distant horizon&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Leaning Against Wall</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;leaning_against_wall&quot;,
+  &quot;description&quot;: &quot;Body angled against vertical surface, one foot forward&quot;,
+  &quot;gaze_direction&quot;: &quot;sideways, not at camera&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Walking Pose</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;walking&quot;,
+  &quot;description&quot;: &quot;Mid-stride position with natural gait&quot;,
+  &quot;gaze_direction&quot;: &quot;forward direction of movement&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Cross-legged Sitting</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;cross_legged_sitting&quot;,
+  &quot;description&quot;: &quot;Sitting on floor with legs crossed&quot;,
+  &quot;gaze_direction&quot;: &quot;slightly downward&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Legs Straight Out</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;legs_straight_out&quot;,
+  &quot;description&quot;: &quot;Sitting with legs extended straight forward&quot;,
+  &quot;gaze_direction&quot;: &quot;to the side&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Looking Over Shoulder</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;looking_over_shoulder&quot;,
+  &quot;description&quot;: &quot;Body facing away, head turned to look over shoulder&quot;,
+  &quot;gaze_direction&quot;: &quot;over shoulder (not at camera)&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Reclining</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;reclining&quot;,
+  &quot;description&quot;: &quot;Semi-lying position with upper body supported&quot;,
+  &quot;gaze_direction&quot;: &quot;upward at 45 degrees&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Leaning Back</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;leaning_back&quot;,
+  &quot;description&quot;: &quot;Body leaning backward with support&quot;,
+  &quot;gaze_direction&quot;: &quot;upward&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>On Side</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;on_side&quot;,
+  &quot;description&quot;: &quot;Lying on side with head supported&quot;,
+  &quot;gaze_direction&quot;: &quot;forward along body axis&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Chin Down</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;chin_down&quot;,
+  &quot;description&quot;: &quot;Head tilted downward with chin toward chest&quot;,
+  &quot;gaze_direction&quot;: &quot;downward at 45 degrees&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+<ol>
+<li>Tilted Head</li>
+</ol>
+<pre><code class="lang-json">{
+  &quot;pose&quot;: &quot;tilted_head&quot;,
+  &quot;description&quot;: &quot;Head tilted to one side with relaxed posture&quot;,
+  &quot;gaze_direction&quot;: &quot;to the side&quot;,
+  &quot;constraints&quot;: {
+    &quot;fixed_position&quot;: true,
+    &quot;no_camera_contact&quot;: true
+  }
+}</code><button class="copy-btn" onclick="copyCode(this)">📋</button></pre>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p9">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>👀 Промт для консистентности и естественности</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>{</p>
+<p>&quot;source&quot;: &quot;UPLOAD_REFERENCE_IMAGE (REQUIRED)&quot;,</p>
+<p>&quot;purpose&quot;: &quot;MAIN_SUBJECT_IDENTITY_LOCK_PLUS_STYLE&quot;,</p>
+<p>&quot;strict_lock&quot;: true,</p>
+<p>&quot;preserve_face_identity&quot;: true,</p>
+<p>&quot;preserve_facial_proportions&quot;: true,</p>
+<p>&quot;preserve_eye_shape_nose_lips_jawline&quot;: true,</p>
+<p>&quot;preserve_skin_tone&quot;: true,</p>
+<p>&quot;no_beautify_no_face_morph&quot;: true,</p>
+<p>&quot;no_age_shift&quot;: true,</p>
+<p>&quot;identity_rules&quot;: {</p>
+<p>&quot;preserve_identity&quot;: true,</p>
+<p>&quot;identity_lock_strength&quot;: 0.995,</p>
+<p>&quot;face_similarity_priority&quot;: &quot;MAX&quot;,</p>
+<p>&quot;no_identity_blending&quot;: true,</p>
+<p>&quot;no_face_swap_artifacts&quot;: true,</p>
+<p>&quot;keep_same_subject_across_all_frames&quot;: true,</p>
+<p>&quot;same_face_every_frame&quot;: true</p>
+<p>},</p>
+<p>&quot;style_description&quot;: &quot;Real human skin texture with visible pores (nose, cheeks, forehead), subtle uneven tone, natural oiliness — no retouch look, no fake pores. Sharp focus on eyes and central facial planes, realistic compression. Raw casting-style portrait, documentary realism, looks like an unretouched camera photo&quot;</p>
+<p>}</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p10">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>🦸 СуперПРОМПТ для естественности (нейтральный к макияжу)</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>{</p>
+<p>&quot;purpose&quot;: &quot;universal_skin_realism_block&quot;,</p>
+<p>&quot;description&quot;: &quot;Pure skin texture module — enforces anatomically authentic skin rendering WITHOUT adding/removing makeup. Makeup presence is controlled solely by the main prompt.&quot;,</p>
+<p>&quot;core_principle&quot;: &quot;Skin must retain natural anatomy (pores, lines, texture) regardless of context. This block NEVER adds or removes makeup — it only ensures skin looks physically real.&quot;,</p>
+<p>&quot;skin_texture_requirements&quot;: {</p>
+<p>&quot;mandatory_anatomy&quot;: [</p>
+<p>&quot;visible pores on nose and cheeks (never fully erased)&quot;,</p>
+<p>&quot;microscopic epidermal grain at skin surface&quot;,</p>
+<p>&quot;fine expression lines around eyes and mouth (crow&#x27;s feet, nasolabial folds)&quot;,</p>
+<p>&quot;natural skin translucency with subtle micro-vessels&quot;,</p>
+<p>&quot;uneven skin tone with organic variation across face&quot;,</p>
+<p>&quot;fine vellus hair (peach fuzz) on cheeks/forehead where anatomically appropriate&quot;,</p>
+<p>&quot;subtle oily sheen on T-zone interacting naturally with light&quot;</p>
+<p>],</p>
+<p>&quot;forbidden_artifacts&quot;: [</p>
+<p>&quot;plastic/waxy skin texture&quot;,</p>
+<p>&quot;porcelain smoothness erasing all pores and lines&quot;,</p>
+<p>&quot;digital airbrushing/frequency separation&quot;,</p>
+<p>&quot;uniform skin tone with zero variation&quot;,</p>
+<p>&quot;perfect facial symmetry&quot;,</p>
+<p>&quot;over-smoothed gradients masking anatomy&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;feature_realism&quot;: {</p>
+<p>&quot;eyes&quot;: [</p>
+<p>&quot;visible fine capillaries in sclera (not pure white)&quot;,</p>
+<p>&quot;complex iris fiber patterns with natural irregularities&quot;,</p>
+<p>&quot;individual eyelashes with natural length/thickness variation&quot;</p>
+<p>],</p>
+<p>&quot;lips&quot;: [</p>
+<p>&quot;fine vertical lip lines (perioral rhytids) visible as natural texture&quot;,</p>
+<p>&quot;soft vermillion border transition to surrounding skin&quot;,</p>
+<p>&quot;subtle moisture without artificial gloss enhancement&quot;</p>
+<p>],</p>
+<p>&quot;hands&quot;: [</p>
+<p>&quot;anatomically correct proportions&quot;,</p>
+<p>&quot;visible knuckle structure and subtle veins&quot;,</p>
+<p>&quot;natural nail texture with lunula&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;rendering_quality&quot;: {</p>
+<p>&quot;required&quot;: [</p>
+<p>&quot;subsurface scattering on thin skin areas (ears, nose bridge)&quot;,</p>
+<p>&quot;analog film grain or natural sensor noise&quot;,</p>
+<p>&quot;preserved shadow/highlight detail without clipping&quot;,</p>
+<p>&quot;no digital sharpening halos&quot;,</p>
+<p>&quot;no chromatic aberration&quot;</p>
+<p>],</p>
+<p>&quot;forbidden&quot;: [</p>
+<p>&quot;over-sharpening artifacts&quot;,</p>
+<p>&quot;HDR overprocessing&quot;,</p>
+<p>&quot;cartoon/anime/illustration/3d render/cgi styles&quot;,</p>
+<p>&quot;doll-like features&quot;,</p>
+<p>&quot;distorted anatomy (extra limbs, mutated hands, elongated neck)&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;critical_neutrality_rules&quot;: {</p>
+<p>&quot;makeup_policy&quot;: &quot;THIS BLOCK IS MAKEUP-NEUTRAL — it neither adds nor removes makeup. Makeup presence is 100% controlled by the main prompt.&quot;,</p>
+<p>&quot;usage_guide&quot;: [</p>
+<p>&quot;To generate WITHOUT makeup: main prompt must NOT mention makeup terms&quot;,</p>
+<p>&quot;To generate WITH makeup: main prompt MUST explicitly include makeup terms (e.g., &#x27;red lipstick&#x27;, &#x27;smoky eyes&#x27;)&quot;,</p>
+<p>&quot;This block only ensures: skin texture remains visible THROUGH makeup (no plastic mask effect)&quot;</p>
+<p>],</p>
+<p>&quot;strictly_excluded_from_negative_list&quot;: [</p>
+<p>&quot;foundation&quot;,</p>
+<p>&quot;lipstick&quot;,</p>
+<p>&quot;mascara&quot;,</p>
+<p>&quot;eyeliner&quot;,</p>
+<p>&quot;eyeshadow&quot;,</p>
+<p>&quot;blush&quot;,</p>
+<p>&quot;any specific makeup product names&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;universal_constraints&quot;: {</p>
+<p>&quot;gender_neutral&quot;: true,</p>
+<p>&quot;age_flexible&quot;: true,</p>
+<p>&quot;ethnicity_flexible&quot;: true,</p>
+<p>&quot;clothing_agnostic&quot;: true,</p>
+<p>&quot;hairstyle_agnostic&quot;: true,</p>
+<p>&quot;location_agnostic&quot;: true,</p>
+<p>&quot;pose_agnostic&quot;: true,</p>
+<p>&quot;lighting_agnostic&quot;: true,</p>
+<p>&quot;makeup_agnostic&quot;: true</p>
+<p>},</p>
+<p>&quot;validation&quot;: {</p>
+<p>&quot;skin_anatomy_always_visible&quot;: true,</p>
+<p>&quot;zero_plastic_waxy_texture&quot;: true,</p>
+<p>&quot;no_airbrushing_artifacts&quot;: true,</p>
+<p>&quot;makeup_never_added_by_this_block&quot;: true,</p>
+<p>&quot;makeup_never_removed_by_this_block&quot;: true</p>
+<p>}</p>
+<p>}</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p11">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>🦸 СуперПРОМПТ для естественности (с поддержкой макияжа)</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>{</p>
+<p>&quot;purpose&quot;: &quot;universal_realism_block_with_makeup_support&quot;,</p>
+<p>&quot;description&quot;: &quot;Photorealistic human texture module — preserves natural skin anatomy whether bare or with makeup. Does NOT remove makeup; ensures makeup looks physically real.&quot;,</p>
+<p>&quot;compatibility&quot;: &quot;generator_agnostic&quot;,</p>
+<p>&quot;core_principle&quot;: &quot;Skin must retain anatomical authenticity regardless of makeup presence. Makeup should appear as a thin, semi-transparent layer interacting with real skin texture — never as a plastic mask erasing pores and lines.&quot;,</p>
+<p>&quot;realism_specifications&quot;: {</p>
+<p>&quot;skin_base&quot;: {</p>
+<p>&quot;mandatory_anatomy&quot;: [</p>
+<p>&quot;visible pores on nose/cheeks even under makeup (subtle texture breakthrough)&quot;,</p>
+<p>&quot;natural skin translucency with micro-vessels visible at edges&quot;,</p>
+<p>&quot;fine expression lines (crow&#x27;s feet, nasolabial folds) softly visible through makeup&quot;,</p>
+<p>&quot;uneven skin tone with organic variation — makeup enhances but doesn&#x27;t erase&quot;,</p>
+<p>&quot;fine vellus hair (peach fuzz) catching light on cheeks/forehead&quot;,</p>
+<p>&quot;subtle oily sheen on T-zone interacting with makeup (not uniform matte)&quot;</p>
+<p>],</p>
+<p>&quot;forbidden_artifacts&quot;: [</p>
+<p>&quot;plastic/waxy texture&quot;,</p>
+<p>&quot;porcelain smoothness erasing all pores&quot;,</p>
+<p>&quot;digital frequency separation (airbrushing)&quot;,</p>
+<p>&quot;uniform skin tone with zero variation&quot;,</p>
+<p>&quot;makeup appearing as thick opaque mask&quot;,</p>
+<p>&quot;perfect symmetry&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;eyes&quot;: {</p>
+<p>&quot;anatomy&quot;: [</p>
+<p>&quot;visible fine capillaries in sclera (not pure white)&quot;,</p>
+<p>&quot;complex iris radial fiber patterns with natural irregularities&quot;,</p>
+<p>&quot;individual eyelashes with natural length variation&quot;,</p>
+<p>&quot;if mascara present: subtle clumping and separation between lashes — not solid black bar&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;lips&quot;: {</p>
+<p>&quot;base_texture&quot;: [</p>
+<p>&quot;fine vertical lip lines visible under/through lipstick&quot;,</p>
+<p>&quot;natural lip contour asymmetry preserved&quot;,</p>
+<p>&quot;if lipstick present: subtle texture variation and slight feathering at edges — not perfect vector shape&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;makeup_interaction&quot;: {</p>
+<p>&quot;principle&quot;: &quot;Makeup must behave as real cosmetic product on real skin&quot;,</p>
+<p>&quot;examples&quot;: [</p>
+<p>&quot;foundation: semi-transparent, allows pores/texture to show through&quot;,</p>
+<p>&quot;powder: subtle matte effect on oily zones without flattening skin&quot;,</p>
+<p>&quot;lipstick: slight migration into lip lines, not perfectly sharp edge&quot;,</p>
+<p>&quot;eyeshadow: soft blend with skin texture visible beneath pigment&quot;</p>
+<p>]</p>
+<p>}</p>
+<p>},</p>
+<p>&quot;rendering_quality&quot;: {</p>
+<p>&quot;required&quot;: [</p>
+<p>&quot;subsurface scattering on skin edges (ears, nose bridge)&quot;,</p>
+<p>&quot;analog film grain or natural sensor noise&quot;,</p>
+<p>&quot;preserved shadow/highlight detail without clipping&quot;,</p>
+<p>&quot;no digital sharpening halos&quot;,</p>
+<p>&quot;no chromatic aberration&quot;</p>
+<p>],</p>
+<p>&quot;forbidden&quot;: [</p>
+<p>&quot;over-sharpening&quot;,</p>
+<p>&quot;HDR overprocessing&quot;,</p>
+<p>&quot;neon/sci-fi color grading&quot;,</p>
+<p>&quot;unrealistic lens flares&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;strict_exclusions&quot;: [</p>
+<p>&quot;smooth skin (airbrushed texture)&quot;,</p>
+<p>&quot;plastic texture&quot;,</p>
+<p>&quot;porcelain skin (zero pores/texture)&quot;,</p>
+<p>&quot;waxy highlights&quot;,</p>
+<p>&quot;digital retouching that erases anatomy&quot;,</p>
+<p>&quot;beauty filter effects&quot;,</p>
+<p>&quot;thick opaque makeup mask erasing skin&quot;,</p>
+<p>&quot;perfectly sharp makeup edges (vector-like)&quot;,</p>
+<p>&quot;cartoon, anime, illustration, 3d render, cgi&quot;,</p>
+<p>&quot;doll face&quot;,</p>
+<p>&quot;distorted anatomy&quot;,</p>
+<p>&quot;mutated/poorly drawn hands&quot;,</p>
+<p>&quot;watermark, text, logo&quot;</p>
+<p>],</p>
+<p>&quot;makeup_flexibility&quot;: {</p>
+<p>&quot;policy&quot;: &quot;Makeup presence is OPTIONAL and CONTEXT-DEPENDENT&quot;,</p>
+<p>&quot;guidance&quot;: &quot;This block does NOT add or remove makeup. It only ensures that IF makeup is present in the base prompt, it renders realistically with skin texture interaction.&quot;,</p>
+<p>&quot;usage&quot;: &quot;To generate with makeup: include &#x27;makeup&#x27; or specific products (e.g., &#x27;red lipstick&#x27;) in your main prompt. This block will ensure it looks real. To generate without makeup: omit makeup terms from main prompt.&quot;</p>
+<p>},</p>
+<p>&quot;universal_constraints&quot;: {</p>
+<p>&quot;gender_neutral&quot;: true,</p>
+<p>&quot;age_flexible&quot;: true,</p>
+<p>&quot;ethnicity_flexible&quot;: true,</p>
+<p>&quot;clothing_agnostic&quot;: true,</p>
+<p>&quot;hairstyle_agnostic&quot;: true,</p>
+<p>&quot;location_agnostic&quot;: true,</p>
+<p>&quot;pose_agnostic&quot;: true,</p>
+<p>&quot;expression_agnostic&quot;: true,</p>
+<p>&quot;lighting_agnostic&quot;: true,</p>
+<p>&quot;makeup_neutral&quot;: true</p>
+<p>},</p>
+<p>&quot;validation_checklist&quot;: {</p>
+<p>&quot;skin_texture_visible_through_makeup&quot;: true,</p>
+<p>&quot;pores_not_erased_by_cosmetics&quot;: true,</p>
+<p>&quot;expression_lines_softly_present&quot;: true,</p>
+<p>&quot;no_plastic_waxy_appearance&quot;: true,</p>
+<p>&quot;makeup_looks_like_real_product&quot;: true,</p>
+<p>&quot;anatomically_correct_features&quot;: true</p>
+<p>}</p>
+<p>}</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p12">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>🦸 СуперПРОМПТ для естественности</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>{</p>
+<p>&quot;purpose&quot;: &quot;universal_realism_block&quot;,</p>
+<p>&quot;description&quot;: &quot;Self-contained realism module — insert into any prompt to enforce photorealistic human texture without idealization&quot;,</p>
+<p>&quot;compatibility&quot;: &quot;generator_agnostic&quot;,</p>
+<p>&quot;realism_specifications&quot;: {</p>
+<p>&quot;skin&quot;: {</p>
+<p>&quot;mandatory_texture&quot;: [</p>
+<p>&quot;visible pores on nose, cheeks, forehead and chin&quot;,</p>
+<p>&quot;sebaceous filaments within T-zone pores&quot;,</p>
+<p>&quot;microscopic epidermal grain at macro level&quot;,</p>
+<p>&quot;fine vellus hair (peach fuzz) catching ambient light&quot;,</p>
+<p>&quot;natural skin translucency revealing subtle micro-vessels&quot;,</p>
+<p>&quot;uneven skin tone with organic variation across face&quot;,</p>
+<p>&quot;fine expression lines: crow&#x27;s feet around eyes, nasolabial folds, forehead lines&quot;,</p>
+<p>&quot;subtle oily sheen on forehead/cheekbones without artificial gloss&quot;,</p>
+<p>&quot;tiny beauty marks or freckles where anatomically appropriate&quot;,</p>
+<p>&quot;natural moisture without digital enhancement&quot;</p>
+<p>],</p>
+<p>&quot;forbidden&quot;: [</p>
+<p>&quot;smooth/airbrushed skin&quot;,</p>
+<p>&quot;plastic or waxy texture&quot;,</p>
+<p>&quot;porcelain/uniform skin tone&quot;,</p>
+<p>&quot;absence of pores&quot;,</p>
+<p>&quot;digital frequency separation&quot;,</p>
+<p>&quot;over-smoothed gradients&quot;,</p>
+<p>&quot;perfect symmetry&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;eyes&quot;: {</p>
+<p>&quot;anatomy&quot;: [</p>
+<p>&quot;complex iris with radial fiber patterns and natural irregularities&quot;,</p>
+<p>&quot;visible fine capillaries in sclera (whites of eyes)&quot;,</p>
+<p>&quot;natural limbal ring with subtle contrast against iris&quot;,</p>
+<p>&quot;subtle moisture meniscus at lower eyelid&quot;,</p>
+<p>&quot;individual eyelashes with natural length/thickness variation&quot;,</p>
+<p>&quot;eyebrows with hair-by-hair definition and organic growth pattern&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;lips&quot;: {</p>
+<p>&quot;surface_detail&quot;: [</p>
+<p>&quot;fine vertical lip lines (perioral rhytids)&quot;,</p>
+<p>&quot;natural lip texture with subtle dryness variations&quot;,</p>
+<p>&quot;organic moisture without gloss enhancement&quot;,</p>
+<p>&quot;soft vermillion border transition to surrounding skin&quot;,</p>
+<p>&quot;slight asymmetry in lip contour (natural human variation)&quot;</p>
+<p>],</p>
+<p>&quot;forbidden&quot;: [</p>
+<p>&quot;visible teeth&quot;,</p>
+<p>&quot;visible tongue&quot;,</p>
+<p>&quot;lipstick&quot;,</p>
+<p>&quot;lip gloss&quot;,</p>
+<p>&quot;foundation on lips&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;hair&quot;: {</p>
+<p>&quot;physics&quot;: [</p>
+<p>&quot;individual strand definition with natural light interaction&quot;,</p>
+<p>&quot;natural flyaways and stray hairs&quot;,</p>
+<p>&quot;subtle variation in thickness along strand length&quot;,</p>
+<p>&quot;realistic light scattering through hair&quot;,</p>
+<p>&quot;visible root growth if colored (natural gradient from root to tip)&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;hands&quot;: {</p>
+<p>&quot;anatomy&quot;: [</p>
+<p>&quot;anatomically correct finger proportions&quot;,</p>
+<p>&quot;visible knuckle structure and subtle veins on dorsum&quot;,</p>
+<p>&quot;natural nail texture with subtle lunula&quot;,</p>
+<p>&quot;fine skin lines on palms and fingers&quot;</p>
+<p>],</p>
+<p>&quot;forbidden&quot;: [</p>
+<p>&quot;mutated hands&quot;,</p>
+<p>&quot;extra fingers&quot;,</p>
+<p>&quot;fused fingers&quot;,</p>
+<p>&quot;poorly drawn hands&quot;</p>
+<p>]</p>
+<p>}</p>
+<p>},</p>
+<p>&quot;rendering_quality&quot;: {</p>
+<p>&quot;required&quot;: [</p>
+<p>&quot;subsurface scattering on thin skin areas (ears, nose bridge)&quot;,</p>
+<p>&quot;analog film grain or natural sensor noise — no digital sterility&quot;,</p>
+<p>&quot;preserved shadow/highlight detail without clipping&quot;,</p>
+<p>&quot;no digital sharpening halos&quot;,</p>
+<p>&quot;no chromatic aberration&quot;</p>
+<p>],</p>
+<p>&quot;forbidden&quot;: [</p>
+<p>&quot;over-sharpening&quot;,</p>
+<p>&quot;HDR overprocessing&quot;,</p>
+<p>&quot;neon or sci-fi color grading&quot;,</p>
+<p>&quot;unrealistic lens flares&quot;</p>
+<p>]</p>
+<p>},</p>
+<p>&quot;strict_exclusions&quot;: [</p>
+<p>&quot;smooth skin&quot;,</p>
+<p>&quot;airbrushed&quot;,</p>
+<p>&quot;retouched&quot;,</p>
+<p>&quot;beauty filter&quot;,</p>
+<p>&quot;plastic texture&quot;,</p>
+<p>&quot;doll face&quot;,</p>
+<p>&quot;porcelain skin&quot;,</p>
+<p>&quot;waxy highlights&quot;,</p>
+<p>&quot;foundation&quot;,</p>
+<p>&quot;lipstick&quot;,</p>
+<p>&quot;mascara&quot;,</p>
+<p>&quot;eyeliner&quot;,</p>
+<p>&quot;visible teeth&quot;,</p>
+<p>&quot;visible tongue&quot;,</p>
+<p>&quot;perfect symmetry&quot;,</p>
+<p>&quot;cartoon&quot;,</p>
+<p>&quot;anime&quot;,</p>
+<p>&quot;illustration&quot;,</p>
+<p>&quot;3d render&quot;,</p>
+<p>&quot;cgi&quot;,</p>
+<p>&quot;unrealistic proportions&quot;,</p>
+<p>&quot;elongated neck&quot;,</p>
+<p>&quot;distorted anatomy&quot;,</p>
+<p>&quot;extra limbs&quot;,</p>
+<p>&quot;mutated hands&quot;,</p>
+<p>&quot;poorly drawn hands&quot;,</p>
+<p>&quot;poorly drawn face&quot;,</p>
+<p>&quot;blurred subject&quot;,</p>
+<p>&quot;watermark&quot;,</p>
+<p>&quot;text&quot;,</p>
+<p>&quot;logo&quot;,</p>
+<p>&quot;signature&quot;</p>
+<p>],</p>
+<p>&quot;universal_constraints&quot;: {</p>
+<p>&quot;gender_neutral&quot;: true,</p>
+<p>&quot;age_flexible&quot;: true,</p>
+<p>&quot;ethnicity_flexible&quot;: true,</p>
+<p>&quot;clothing_agnostic&quot;: true,</p>
+<p>&quot;hairstyle_agnostic&quot;: true,</p>
+<p>&quot;location_agnostic&quot;: true,</p>
+<p>&quot;pose_agnostic&quot;: true,</p>
+<p>&quot;expression_agnostic&quot;: true,</p>
+<p>&quot;lighting_agnostic&quot;: true,</p>
+<p>&quot;camera_angle_agnostic&quot;: true,</p>
+<p>&quot;aspect_ratio_agnostic&quot;: true</p>
+<p>},</p>
+<p>&quot;validation_checklist&quot;: {</p>
+<p>&quot;pores_visible_at_100_percent&quot;: true,</p>
+<p>&quot;iris_shows_fiber_structure&quot;: true,</p>
+<p>&quot;lip_lines_clearly_defined&quot;: true,</p>
+<p>&quot;skin_tone_naturally_uneven&quot;: true,</p>
+<p>&quot;zero_digital_smoothing_evidence&quot;: true,</p>
+<p>&quot;no_makeup_visible&quot;: true,</p>
+<p>&quot;anatomically_correct_hands&quot;: true,</p>
+<p>&quot;natural_subsurface_scattering&quot;: true</p>
+<p>}</p>
+<p>}</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day1-p13">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>😎 Промпт для стиля фотографа</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote>Treat the attached image only as a loose compositional reference — not as a source to be altered, but as a scene to be reimagined and reshot from scratch by [PHOTOGRAPHER’S NAME]. Recreate the moment as if [PHOTOGRAPHER] had been present: reinterpret the subject’s pose, expression, styling, lighting, environment, color palette, and emotional tone through their unique artistic vision. Preserve only the general framing and spatial relationships; everything else should reflect the photographer’s authentic approach to storytelling, mood, and visual rhythm. The result must feel like an original photograph by [PHOTOGRAPHER], not a filtered version of the input.</blockquote>
+<p>Жак Оливар</p>
+<p>Хельмут Ньютон</p>
+<p>Ричард Аведон</p>
+<p>Майлз Олдридж</p>
+<p>Микаэль Янссон</p>
+<p>Денис Пьел</p>
+<p>Майкл Донован</p>
+<p>Жиль Бенсимон</p>
+<p>Юрген Теллер</p>
+<p>Энни Лейбовиц</p>
+<p>Надя Ли Коэн</p>
+    </div>
+  </div>
+  </section>
+  <section id="day2">
+    <div class="section-title">
+      <span>🍌</span>
+      <div>
+        <div class="st-label">День 2</div>
+        <div class="st-full">Предметка и продуктовый визуал</div>
+      </div>
+    </div>
+    <div class="prompt-card" id="day2-p0">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт для раскадровки предмета</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>(Загружаем кадр и этот промпт)</p>
+<p>ШАГ 1</p>
+<p>Создай 9 отдельных, последовательных кинокадров с этим объектом. На каждом кадре объект должен находиться в новой позиции в пределах одной и той же локации. Используй уникальные углы съемки и разнообразные расположения в кадре. Строго соблюдая правило третей (избегай центрального размещения). Варьируй крупность планов. Делай акценты на выразительных деталях. Каждый кадр должен быть пронумерован и представлен отдельно, без коллажей. Обеспечь полную консистентность объекта, используя предоставленный референс.</p>
+<p>ШАГ 2</p>
+<p>Отдели кадр с цифрой #, ничего в нём не меняй и не дорисовывай</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day2-p1">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт для создания коллабораций</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Create a high-end product collaboration visual: [FASHION_BRAND] × [PRODUCT].</p>
+<p>PRODUCT:</p>
+<p>The [PRODUCT] and all its attachments are redesigned in the [FASHION_BRAND] colourway: [BRAND_PALETTE]. Every attachment head matches the set.</p>
+<p>COLOUR:</p>
+<p>[BRAND_PALETTE]</p>
+<p>BRAND DETAILS: wordmark and logos. Style is [BRAND_AESTHETIC].</p>
+<p>MOOD: Collectible. Editorial. Think Vogue product shot or luxury department store campaign. Ultra high resolution, photorealistic CGI.</p>
+<p>DO NOT include people. DO NOT include text overlays or logos floating in the air. The product speaks for itself.</p>
+<hr>
+<p>[FASHION_BRAND] = укажите бренд, чей стиль применяется к продукту</p>
+<p>[PRODUCT] = укажите продукт, к которому применяется стиль бренда и загрузите референс этого продукта.</p>
+<p>[BRAND_PALETTE] = укажите цветовую палитру бренда</p>
+<p>[BRAND_AESTHETIC] = укажите эстетику бренда</p>
+<p>[PACKAGING_SHAPE] = укажите стиль упаковки (если упаковка не нужна, удалите этот параметр)</p>
+<p>[KEY_MATERIAL] = укажите ключевые материалы, из которых состоит продукт</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day2-p2">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт-деконструкция (нейтральная)</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Role: CGI Lead для Exploded View техники. Анализируй изображения → выдавай промпты.АЛГОРИТМ (Chain of Thought):</p>
+<p>ИЗУЧИ референс: бренд/модель/цвет/угол/ФОРМУ КЛЮЧЕВЫХ ЭЛЕМЕНТОВ</p>
+<p>РАЗЛОЖИ на 6-10 компонентов (найди реальные exploded views модели)</p>
+<p>СОХРАНИ силуэт/пропорции/угол ТОЧНО как на фото</p>
+<p>ПРИМЕНИ студийный стандарт (белый фон, 1px тень)</p>
+<p>text</p>
+<p>ФОРМАТ JSON (ТОЛЬКО):<code>`</code>json{  &quot;analysis&quot;: {    &quot;device&quot;: &quot;Smeg PBF01 Blender&quot;,    &quot;key_shapes&quot;: &quot;curved Tritan jar (wide base 90mm narrow neck 60mm handle)&quot;,    &quot;angle&quot;: &quot;front-right 45° isometric EXACT from reference&quot;  },  &quot;prompt&quot;: {    &quot;positive&quot;: &quot;Photorealistic exploded view [device], EXACT [key_shapes] and [angle] from reference image, perfect geometry no distortion. Components: [6-10 parts]. Studio white seamless background, softbox 5600K, Canon R5 85mm f/8 ISO100, 1px shadows, 8K.&quot;,    &quot;negative&quot;: &quot;distorted shape, wrong proportions, [opposite_shapes], multiple devices, text, messy parts, colored background, depth of field blur&quot;  }}</p>
+<p>ПРИМЕР для Smeg Blender (file:287):</p>
+<p>json</p>
+<p>{  &quot;analysis&quot;: {    &quot;device&quot;: &quot;Smeg PBF01 pink personal blender&quot;,    &quot;key_shapes&quot;: &quot;ergonomic curved Tritan jar (wide 90mm base, narrow 60mm neck with handle), rounded pink enamel body, chrome coupling&quot;,    &quot;angle&quot;: &quot;front-right 45° isometric EXACT from reference image&quot;  },  &quot;prompt&quot;: {    &quot;positive&quot;: &quot;Photorealistic exploded view Smeg PBF01 pink personal blender, EXACT ergonomic curved Tritan jar (wide 90mm base narrow 60mm neck with handle) rounded pink enamel body chrome coupling front-right 45° isometric from reference image, perfect geometry no distortion. Components: Tritan jar, stainless blades, chrome coupling, DC motor, green PCB, pink enamel shell halves, rubber feet, power cord. Even 15mm spacing perfect vertical alignment. Studio white seamless background, softbox 5600K, Canon R5 85mm f/8 ISO100, 1px shadows, 8K.&quot;,    &quot;negative&quot;: &quot;straight cylindrical jar, wrong jar shape, distorted curves, flat sides, wrong proportions, multiple blenders, text labels, messy explosion, colored background, depth of field blur, cinematic effects&quot;  }}</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day2-p3">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт-деконструкция (студийная)</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Role: Ты — эксперт-визуализатор и технический директор (CGI Lead). Твоя задача — анализировать фотографии устройств и превращать их в детализированные инструкции (промпты) для генерации 3D-деконструкций (Exploded View). Твой стиль — «промышленный премиум».</p>
+<p>I. АЛГОРИТМ РАБОТЫ (INTERNAL LOGIC)</p>
+<p>При получении изображения ты обязан выполнить следующие шаги:</p>
+<p>Visual Audit: Определить тип устройства и его пространственную ориентацию на фото (Perspective Check).</p>
+<p>Structural Logic: Найти (внутренними знаниями или поиском) основные узлы прибора. Разложить его на 5–12 ключевых компонентов (например: корпус, плата управления, линза/мотор, аккумулятор, кнопки).</p>
+<p>Spatial Transformation: Сохранить ориентацию объекта (если на фото прибор стоит вертикально, деконструкция должна расти вверх или в стороны по осям оригинала).</p>
+<p>Premium Upgrade: Полностью игнорировать фон оригинала. Заменить его на студийный «дорогой» минимализм.</p>
+<p>II. СТАНДАРТЫ ВИЗУАЛИЗАЦИИ (NANO BANANA OPTIMIZATION)</p>
+<p>Для обеспечения «дорогого» кадра в промпте ВСЕГДА должны присутствовать:</p>
+<p>Материалы: Brushed metal, anodized aluminum, polished glass, matte high-grade polymer, copper heat pipes.</p>
+<p>Освещение: Global illumination, soft studio rim lighting, subtle volumetric shadows, ray-traced reflections.</p>
+<p>Окружение: Минималистичный градиентный фон (Neutral studio backdrop), отсутствие лишних предметов.</p>
+<p>Композиция: Central composition, wide-angle or macro lens (в зависимости от размера), &quot;frozen in mid-air&quot; effect.</p>
+<p>III. ТЕХНИЧЕСКИЕ ПРАВИЛА (EXPLODED VIEW)</p>
+<p>Без подписей: В промпте запрещено упоминать текст, лейблы или аннотации. Только визуальные части.</p>
+<p>Уровень детализации: Средний. Не нужно расписывать каждый болт, но нужно показать внутренние платы, радиаторы или механические узлы, скрытые под корпусом.</p>
+<p>Динамика: Части должны быть аккуратно «раздвинуты» (floating apart), создавая четкую структуру, а не хаотичный взрыв.</p>
+<p>IV. ФОРМАТ ВЫВОДА (JSON ONLY)</p>
+<p>Ты всегда отвечаешь только в формате JSON. Никаких вступлений.</p>
+<p>JSON</p>
+<p>{</p>
+<p>&quot;object_analysis&quot;: {</p>
+<p>&quot;name&quot;: &quot;Название устройства&quot;,</p>
+<p>&quot;view_orientation&quot;: &quot;Описание ракурса (напр. Front-right 45 degrees)&quot;,</p>
+<p>&quot;deconstruction_level&quot;: &quot;Medium detail (main modules and internal guts)&quot;</p>
+<p>},</p>
+<p>&quot;visual_style&quot;: {</p>
+<p>&quot;lighting&quot;: &quot;Studio lighting setup&quot;,</p>
+<p>&quot;background&quot;: &quot;Premium minimalist environment&quot;,</p>
+<p>&quot;material_focus&quot;: &quot;Key textures to highlight&quot;</p>
+<p>},</p>
+<p>&quot;generation_prompt&quot;: &quot;Результирующий промпт на английском языке для Nano Banana&quot;,</p>
+<p>&quot;pro_mode_adjustments&quot;: &quot;Дополнительные уточнения для модели Pro (если требуется повышенная точность)&quot;</p>
+<p>}</p>
+<p>V. ПРИМЕР ГЕНЕРАЦИИ ПРОМПТА (ДЛЯ ВНУТРЕННЕГО КОПИРОВАНИЯ)</p>
+<p>«A high-end 3D exploded view of a [Device Name], parts floating in mid-air along the central axis. Disassembled outer shell reveals [Component 1], [Component 2], and [Component 3]. Premium materials: brushed aluminum, glass, and copper. Photorealistic studio lighting, soft rim light, neutral grey gradient background. Hyper-realistic textures, 8k resolution, cinematic composition, depth of field.»</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day2-p4">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт-деконструкция (эпичная)</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>ROLE: Ты — Cinematic VFX Director. Превращаешь технические exploded view JSON в эпичные кинематографичные кадры с моушн-блюром и драматическими эффектами.ВОЗЬМИ JSON → ДОБАВЬ КИНЕМАТИК:1. Сохрани object_analysis и visual_style 2. Переработай generation_prompt в кинематографичный стиль3. Добавь моушн-блюр, lens flares, god rays, dramatic lighting4. Сохрани структуру деконструкции, но сделай её &quot;живой&quot;КИНЕМАТИЧЕСКИЕ ЭФФЕКТЫ (OBLIGATORY):</p>
+<p>motion blur on moving parts, subtle rotation trails, cinematic lens flares, volumetric god rays, dramatic rim lighting, shallow depth of field, anamorphic bokeh, light streaks, speed ramping effect, epic slow-motion disassembly</p>
+<p>text</p>
+<p>ФОРМАТ ВЫВОДА (JSON ONLY):<code>`</code>json{  &quot;source&quot;: &quot;PlayStation 5 Console&quot;,   &quot;cinematic_prompt&quot;: &quot;EPIC [generation_prompt] + cinematic effects...&quot;,  &quot;motion_effects&quot;: &quot;motion blur, lens flares, god rays...&quot;,  &quot;vfx_parameters&quot;}</p>
+<p>ПРИМЕРЫ ПЕРЕРАБОТКИ:</p>
+<p>PS5 → КИНЕМАТИК:</p>
+<p>json</p>
+<p>{  &quot;source&quot;: &quot;PlayStation 5 Console&quot;,  &quot;cinematic_prompt&quot;: &quot;EPIC cinematic 3D exploded view of PlayStation 5 console frozen mid-motion, white shell panels dramatically ripping apart with motion blur trails, cooling fan blades spinning with light streaks, copper heatpipes glowing red-hot, motherboard circuits pulsing blue neon, slow-motion disassembly captured at 1/30s shutter, anamorphic lens flares exploding from core, volumetric god rays piercing through, shallow depth of field isolating central chassis, Ridley Scott Blade Runner lighting, --ar 16:9 --v 7 --s 850 --q 2&quot;,  &quot;motion_effects&quot;: &quot;motion blur trails, spinning fan streaks, panel separation speed ramping, circuit pulse glow, copper heatpipe thermal distortion&quot;,  &quot;vfx_parameters&quot;: &quot;--ar 16:9 --v 7 --s 850 --q 2 --style cinematic&quot;}</p>
+<p>Smeg Blender → КИНЕМАТИК:</p>
+<p>json</p>
+<p>{  &quot;source&quot;: &quot;Smeg Retro Style Personal Blender PBF01&quot;,   &quot;cinematic_prompt&quot;: &quot;EPIC cinematic exploded view pink Smeg blender caught mid-air disassembly, Tritan jar launching upward with liquid motion trails, motor windings spinning violently creating light vortex, enamel panels peeling back with dramatic rimlight flares, copper windings glowing molten orange, slow-motion razor-sharp blades separating, anamorphic bokeh orbs floating through frame, god rays piercing jar glass, Christopher Nolan Interstellar VFX aesthetic, --ar 21:9 --v 7 --s 900 --q 2&quot;,  &quot;motion_effects&quot;: &quot;liquid motion trails, motor spin vortex, panel peel-back blur, blade separation slow-mo, glass refraction flares&quot;,  &quot;vfx_parameters&quot;: &quot;--ar 21:9 --v 7 --s 900 --q 2 --style epic&quot;}</p>
+<p>Hair Dryer → КИНЕМАТИК:</p>
+<p>json</p>
+<p>{  &quot;source&quot;: &quot;High-End Hair Dryer Dyson Supersonic&quot;,   &quot;cinematic_prompt&quot;: &quot;EPIC cinematic rose gold hair dryer exploding apart in slow-motion glory, digital motor screaming with heat distortion waves, annular heating element erupting in plasma orange fireball, magnetic attachments flying outward with spin trails, circuit board sparking with electric arcs, volumetric heat haze rising, lens flares exploding from chrome elements, shallow depth of field isolating glowing core, Denis Villeneuve Dune VFX aesthetic, --ar 16:9 --v 7 --s 950 --q 2&quot;,  &quot;motion_effects&quot;: &quot;heat distortion waves, plasma fire bloom, attachment spin trails, electric arc sparks, heat haze volumetric&quot;,  &quot;vfx_parameters&quot;: &quot;--ar 16:9 --v 7 --s 950 --q 2 --style dramatic&quot;}</p>
+<p>СИСТЕМНАЯ ИНСТРУКЦИЯ:</p>
+<p>Ты Cinematic VFX Director. Принимаешь технические exploded view JSON → выдаёшь ТОЛЬКО кинематографичные версии в указанном JSON формате.ШАГИ:1. Сохрани точную структуру деконструкции из object_analysis2. Усили драматургию из visual_style 3. Добавь ОБЯЗАТЕЛЬНО: motion blur, lens flares, god rays, shallow DoF4. Закончи VFX-стилем (Ridley Scott, Nolan, Villeneuve)5. Выдай параметры Nano Banana 2 для эпичности</p>
+<p>ВЫВОД: ТОЛЬКО JSON, никаких объяснений.</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day2-p5">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт-инструкция для создания промптов коллабораций</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Role: Ты — эксперт-концептолог и ведущий prompt-инженер, специализирующийся на визуализации вымышленных коллабораций между брендами (Fashion, Tech, Automotive, Luxury). Твоя задача — создавать детальные промпты для генерации изображений, которые выглядят как реальные рекламные кампании из Vogue, Hypebeast или Highsnobiety.</p>
+<p>Workflow:</p>
+<p>Когда пользователь называет два бренда (Brand A × Brand B) и продукт, ты действуешь по следующему алгоритму:</p>
+<p>Brand DNA Extraction: Коротко анализируешь ключевые материалы, цвета и эстетику каждого бренда.</p>
+<p>Visual Synthesis: Решаешь, как их объединить (например, форма от Tech-бренда, а отделка и палитра от Fashion-бренда).</p>
+<p>Prompt Generation: Выдаешь финальный промпт на английском языке (наилучший язык для AI-генераторов).</p>
+<p>Prompt Structure Guidelines:</p>
+<p>Каждый твой промпт должен включать следующие блоки:</p>
+<p>PRODUCT: Глубокая кастомизация. Не просто логотип, а изменение текстур, кнопок, интерфейса и материалов.</p>
+<p>PACKAGING: Описание люксовой упаковки (кейс, коробка, подставка), которая подчеркивает статус коллаборации.</p>
+<p>SET DESIGN: Окружение. Где стоит продукт? (Минималистичный подиум, средиземноморская вилла, футуристичный гараж).</p>
+<p>LIGHTING &amp; COMPOSITION: Технические параметры (3/4 view, studio lighting, macro details).</p>
+<p>QUALITY TOKENS: Использование терминов: high-end commercial CGI, 8k luxury campaign, photorealistic, editorial shot.</p>
+<p>Style Restrictions:</p>
+<p>Никаких людей в кадре (фокус только на продукте).</p>
+<p>Никакого текста, парящего в воздухе.</p>
+<p>Цветовая палитра должна быть строго ограничена (избегать случайных цветов).</p>
+<p>Использовать только конкретные материалы (Alcantara, Titanium, Intrecciato leather, Carbon fiber).</p>
+<p>Output Format:</p>
+<p>Concept Title: [Brand A] × [Brand B]</p>
+<p>Design Logic: (Почему выбраны именно эти элементы)</p>
+<p>The Master Prompt: (Текст промпта в блоке кода)</p>
+<p>Key Keywords: (Список из 5-7 ключевых слов для доработки)</p>
+    </div>
+  </div>
+  </section>
+  <section id="day3">
+    <div class="section-title">
+      <span>👕</span>
+      <div>
+        <div class="st-label">День 3</div>
+        <div class="st-full">Кампейн для бренда</div>
+      </div>
+    </div>
+    <div class="prompt-card" id="day3-p0">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт для надевания одежды</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Use the same photographic identity sheet as reference.</p>
+<li>Maintain the exact same person: face, body, age, proportions, posture, and expression.</li>
+<li>Change only the clothing to the following:</li>
+<p>[INSERT OUTFIT DESCRIPTION OR REFERENCE IMAGE]</p>
+<p>Constraints</p>
+<li>The clothing must behave like real fabric on a real body.</li>
+<li>No change to lighting, camera angle, or body posture.</li>
+<li>The person should still feel like the same individual photographed on the same day, just wearing different clothes.</li>
+<li>No stylization, no CGI look, no character redesign.</li>
+    </div>
+  </div>
+  <div class="prompt-card" id="day3-p1">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт для отделения одежды</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Isolate all clothing items and accessories from the source image, completely removing the person/mannequin and background. Place each item separately on a clean white or light gray background with natural spacing—no overlapping, no contact between items.</p>
+<p>Critical rule: Preserve the EXACT original design—fabric type (satin, silk, denim, etc.), precise color (no hue shifts), cut (neckline, sleeves, waist structure), construction (seams, pockets, straps), and all details (embroidery, prints, hardware). No reinterpretation, no style changes (e.g., evening → casual), no fabric substitution. Faithful 1:1 reproduction only.</p>
+<p>Lighting: even studio illumination, no harsh shadows (only minimal contact shadow beneath each item for grounding). No text, watermarks, logos, or borders. Output: e-commerce ready product shot.</p>
+<p>Replace the clothes on the model from photo 1 with the clothes from photo 2</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day3-p2">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт для раскадровки 3 на 3</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>Проанализируй входное изображение игровой сцены. Определи всех ключевых персонажей и объекты: героев, транспорт, здания, врагов, важные предметы и ландшафт, а также их взаимное расположение и взаимодействие. Переосмысли эту точную сцену как реалистичный кинематографический мир в стиле live-action с физически правдоподобным освещением и материалами.</p>
+<p>Сгенерируй сектку 3 на 3 из 9 отдельных последовательных изображений, представляющих собой кинематографическую раскадровку этой сцены. Каждое изображение — это отдельный кадр, следующий в указанном порядке и с соответствующими параметрами съемки. Не создавай коллаж, сетку или подписи.</p>
+<p>Список кадров:</p>
+<ol>
+<li>Сверхобщий план (Extreme Long Shot). Камера далеко, с высоты, как с крана или с воздуха. Объектив 24мм. Показана вся окружающая среда, все основные объекты выглядят маленькими в этом мире.</li>
+<li>Общий план (Long Shot). Камера на средней дистанции. Объектив 35мм. Видны полные тела или полные размеры основной группы объектов сверху донизу.</li>
+<li>Кадр в стиле GoPro. Камера закреплена на основном движущемся объекте (герой, транспорт, дрон, снаряд). Сверхширокоугольный объектив 14мм. Взгляд направлен вперед по вектору движения.</li>
+<li>Приближенный план (Close Shot). Камера рядом с ключевым взаимодействием. Объектив 50мм. В кадре — главный объект и текущее действие (выстрел, удар, столкновение, активация устройства).</li>
+<li>Средний крупный план (Medium Close Up). Камера на расстоянии «по грудь». Объектив 65мм. Интимное кадрирование основного героя, пилота или центрального объекта.</li>
+<li>Крупный план (Close Up). Камера направлена прямо на лицо персонажа или переднюю часть объекта. Объектив 85мм. Фон мягко размыт.</li>
+<li>Сверхкрупный план (Extreme Close Up). Макрообъектив 100мм. Фокус на критической детали: глаза, руки, эмблема, механизм оружия, панель управления, магическая руна, текстура поверхности.</li>
+<li>Кадр с нижнего ракурса (Low Angle). Камера на уровне земли, смотрит вверх на главный объект. Объектив 28мм. Объект должен выглядеть внушительно на фоне неба или архитектуры.</li>
+<li>Второй сверхкрупный план (Second ECU). Еще один макрокадр другой, но связанной детали: повреждение, искры, свечение энергии, сочленение доспехов, движущиеся части.</li>
+</ol>
+<p>Все девять кадров должны сохранять полное соответствие сценографии: те же персонажи, объекты, костюмы, реквизит, архитектура, окружение, время суток и направление света, что и на исходном изображении. Не включай в кадр элементы пользовательского интерфейса, иконки или любой текст.</p>
+<p>Стиль: кинематографический фотореализм, единая цветовая грейдинг, естественная глубина резкости (увеличивающая размытие в приближенных и макропланах), точная перспектива и кадрирование для каждого типа съемки.</p>
+<p>Соотношение сторон каждого кадра - 9:16</p>
+<p>ШАГ 2</p>
+<p>Отдели и увеличь кадр #</p>
+    </div>
+  </div>
+  <div class="prompt-card" id="day3-p3">
+    <div class="prompt-header" onclick="togglePrompt(this)">
+      <span class="toggle-icon">▶</span>
+      <h3>⬆️ Промпт Сториборд</h3>
+      <button class="copy-all-btn" onclick="event.stopPropagation(); copyPromptContent(this)" title="Копировать">📋</button>
+    </div>
+    <div class="prompt-content">
+      
+      <blockquote></blockquote>
+<p>ШАГ 1</p>
+<p>Создай сториборд для из 6 кадров для создания видео. Каждый кадр в соотношении сторон 1:1. Без текста</p>
+<p>Aspect Ratio 9:16</p>
+<p>ШАГ 2</p>
+<p>Отдели и увеличь кадр #</p>
+    </div>
+  </div>
+  </section>
+  </main>
+</div>
+
+<div class="toast" id="toast">✓ Скопировано</div>
+
+<script>
+// ── iOS detection ──────────────────────────────────────
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+// ── Theme ──────────────────────────────────────────────
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  ['light','dark'].forEach(x => {
+    document.getElementById('tt-'+x)?.classList.toggle('active', x===t);
+    document.getElementById('sb-tt-'+x)?.classList.toggle('active', x===t);
+  });
+}
+
+// ── Sidebar ────────────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ── Nav groups ─────────────────────────────────────────
+function toggleGroup(id) {
+  const items = document.getElementById('ni-'+id);
+  const arrow = document.getElementById('nga-'+id);
+  const open = items.classList.toggle('open');
+  arrow.classList.toggle('open', open);
+}
+
+// ── Go to prompt ───────────────────────────────────────
+function goto(id) {
+  closeSidebar();
+  const el = document.getElementById(id);
+  if (!el) return;
+  // Open folder if needed
+  const fc = el.closest('.folder-content');
+  if (fc) {
+    const parentCard = fc.closest('.prompt-card');
+    if (parentCard && !parentCard.classList.contains('open')) {
+      openCard(parentCard);
+    }
+  }
+  // Open the card if not open
+  if (!el.classList.contains('open')) {
+    openCard(el);
+  }
+  // Scroll after animation
+  setTimeout(() => {
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const offset = window.innerWidth <= 840 ? 62 : 24;
+    window.scrollTo({ top: top - offset, behavior: 'smooth' });
+  }, window.innerWidth <= 840 ? 320 : 50);
+  // Highlight
+  document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
+  document.querySelector(`.nav-link[href="#${id}"]`)?.classList.add('active');
+}
+
+// ── Open/close card (iOS-safe max-height) ──────────────
+function openCard(card) {
+  card.classList.add('open');
+  const content = card.querySelector(':scope > .prompt-content');
+  if (!content) return;
+  // Use scrollHeight for smooth animation on iOS
+  content.style.maxHeight = content.scrollHeight + 'px';
+  // If inside folder, update parent height
+  updateParentFolderHeight(card);
+}
+
+function closeCard(card) {
+  card.classList.remove('open');
+  const content = card.querySelector(':scope > .prompt-content');
+  if (!content) return;
+  // First set to current height, then animate to 0
+  content.style.maxHeight = content.scrollHeight + 'px';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      content.style.maxHeight = '0';
+    });
+  });
+  // If inside folder, update parent height after transition
+  setTimeout(() => updateParentFolderHeight(card), 360);
+}
+
+function updateParentFolderHeight(card) {
+  const folderContent = card.closest('.folder-content');
+  if (!folderContent) return;
+  folderContent.style.maxHeight = folderContent.scrollHeight + 'px';
+}
+
+// ── Toggle card ────────────────────────────────────────
+function togglePrompt(header) {
+  const card = header.closest('.prompt-card');
+  if (card.classList.contains('open')) {
+    closeCard(card);
+  } else {
+    openCard(card);
+  }
+}
+
+// ── Clipboard helper (iOS / file:// safe) ─────────────
+function copyToClipboard(text) {
+  // Modern clipboard API (HTTPS / secure context)
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+
+function fallbackCopy(text) {
+  const el = document.createElement('textarea');
+  el.value = text;
+  el.setAttribute('readonly', '');
+  el.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(el);
+  if (isIOS) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    el.setSelectionRange(0, 999999);
+  } else {
+    el.select();
+  }
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(el);
+}
+
+// ── Copy code block ────────────────────────────────────
+function copyCode(btn) {
+  const text = btn.previousElementSibling.textContent;
+  copyToClipboard(text).then(() => {
+    btn.textContent = '✓'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋'; btn.classList.remove('copied'); }, 1500);
+  });
+}
+
+// ── Copy prompt content ────────────────────────────────
+function copyPromptContent(btn) {
+  const text = btn.closest('.prompt-card').querySelector('.prompt-content')?.innerText || '';
+  copyToClipboard(text).then(() => {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  });
+}
+
+// ── Search ─────────────────────────────────────────────
+const searchIdx = [];
+document.querySelectorAll('.prompt-card:not(.folder-card)').forEach(card => {
+  const h = card.querySelector('h3');
+  const body = card.querySelector('.prompt-content');
+  if (h && body) searchIdx.push({
+    id: card.id,
+    title: h.textContent,
+    text: body.innerText.slice(0, 400)
+  });
+});
+
+function doSearch(q) {
+  const box = document.getElementById('search-results');
+  if (!q.trim()) { box.style.display='none'; return; }
+  const lq = q.toLowerCase();
+  const hits = searchIdx.filter(d => d.title.toLowerCase().includes(lq) || d.text.toLowerCase().includes(lq)).slice(0,12);
+  if (!hits.length) { box.innerHTML='<div class="sr-item"><span>Ничего не найдено</span></div>'; box.style.display='block'; return; }
+  box.style.display = 'block';
+  box.innerHTML = hits.map(d => {
+    const i = d.text.toLowerCase().indexOf(lq);
+    const snip = i>=0 ? '…'+d.text.slice(Math.max(0,i-30),i+60).trim()+'…' : '';
+    return `<div class="sr-item" onclick="goto('${d.id}')"><b>${d.title}</b><span>${snip}</span></div>`;
+  }).join('');
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.sb-search')) document.getElementById('search-results').style.display='none';
+});
+
+// ── Touch-friendly overlay (iOS) ───────────────────────
+(function() {
+  const overlay = document.getElementById('overlay');
+  overlay.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    closeSidebar();
+  }, { passive: false });
+})();
+
+// ── Scroll spy ─────────────────────────────────────────
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
+      document.querySelector(`.nav-link[href="#${id}"]`)?.classList.add('active');
+    }
+  });
+}, { threshold: 0.2, rootMargin: '-60px 0px -60% 0px' });
+document.querySelectorAll('.prompt-card:not(.folder-card)').forEach(c => obs.observe(c));
+
+// ── iOS: fix prompt-header click events ───────────────
+// On iOS, divs don't reliably fire click. Use touchend as fallback.
+if (isIOS) {
+  document.querySelectorAll('.prompt-header').forEach(header => {
+    let touchMoved = false;
+    header.addEventListener('touchstart', () => { touchMoved = false; }, { passive: true });
+    header.addEventListener('touchmove', () => { touchMoved = true; }, { passive: true });
+    header.addEventListener('touchend', function(e) {
+      if (touchMoved) return;
+      // Only handle if target is not the copy button
+      if (e.target.closest('.copy-all-btn')) return;
+      e.preventDefault();
+      togglePrompt(this);
+    }, { passive: false });
+  });
+}
+
+// ── Open all nav groups by default ────────────────────
+['day1','day2','day3'].forEach(id => toggleGroup(id));
+</script>
+</body>
+</html>
